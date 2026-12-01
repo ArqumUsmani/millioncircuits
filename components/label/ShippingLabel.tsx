@@ -1,7 +1,9 @@
-// A generic 4 × 6 shipping label, sent from the visitor's brand. It names
-// no carrier and Million Circuits appears nowhere on it: that is the point
-// of a blind dropship. The address and numbers are obviously placeholders.
-// Phase 4 makes the brand and logo live (the label maker).
+import { BrandMark } from "./BrandMark";
+
+// A generic 4 × 6 shipping label from whoever `brand` is. It names no
+// carrier. In the label maker it starts as a Million Circuits label and
+// rewrites as the visitor's brand: that is the point of a blind dropship.
+// The address and numbers are obviously placeholders.
 
 /** Deterministic bars from a string (illustration only, not a scannable code). */
 function bars(seed: string, n = 64) {
@@ -42,13 +44,6 @@ function Matrix({ value }: { value: string }) {
 type Props = { brand?: string; logo?: string | null };
 
 export function ShippingLabel({ brand = "Your company", logo = null }: Props) {
-  const initials =
-    brand
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((w) => w[0]?.toUpperCase())
-      .join("") || "YC";
   return (
     <figure className="m-0">
       <div
@@ -57,16 +52,11 @@ export function ShippingLabel({ brand = "Your company", logo = null }: Props) {
       >
         {/* From */}
         <div className="flex items-center gap-4 border-b border-[#061a33] p-4">
-          <div className="grid size-12 flex-none place-items-center overflow-hidden bg-[#061a33] font-display text-body font-bold text-white">
-            {logo ? (
-              // eslint-disable-next-line @next/next/no-img-element -- the visitor's own upload (phase 4)
-              <img src={logo} alt="" className="size-full bg-white object-contain" />
-            ) : (
-              initials
-            )}
-          </div>
+          <BrandMark brand={brand} logo={logo} />
           <div className="min-w-0 flex-1">
-            <p className="line-clamp-2 break-words font-display text-body font-bold leading-6">{brand}</p>
+            <p data-brand className="line-clamp-2 break-words font-display text-body font-bold leading-6">
+              {brand}
+            </p>
             <p className="font-mono text-[10px] uppercase leading-4 tracking-[0.08em]">Return address on file</p>
           </div>
           <div className="text-right font-mono text-[10px] uppercase leading-4 tracking-[0.08em]">
@@ -104,7 +94,9 @@ export function ShippingLabel({ brand = "Your company", logo = null }: Props) {
         {/* Reference */}
         <div className="flex justify-between border-t border-[#061a33] px-4 py-2 font-mono text-[10px] uppercase leading-4 tracking-[0.08em]">
           <span>Ref PO-10482</span>
-          <span className="truncate pl-4">Packed by {brand}</span>
+          <span className="truncate pl-4">
+            Packed by <span data-brand>{brand}</span>
+          </span>
         </div>
       </div>
       <figcaption className="sr-only">An example shipping label: {brand} is the sender, and the parcel carries no other company&apos;s name.</figcaption>

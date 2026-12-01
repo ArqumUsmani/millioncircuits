@@ -5,7 +5,7 @@ import { CategoryArt } from "@/components/art/HardwareArt";
 import { Reveal } from "@/components/Reveal";
 import { Section } from "@/components/Section";
 import { SectionHeading } from "@/components/SectionHeading";
-import { ShippingLabel } from "@/components/ShippingLabel";
+import { LabelMaker } from "@/components/label/LabelMaker";
 import { Timeline, type Stop } from "@/components/Timeline";
 import { WorkCard } from "@/components/WorkCard";
 import { categories } from "@/data/categories";
@@ -81,8 +81,7 @@ export default function Home() {
           </div>
           <Reveal index={1} className="lg:col-span-6">
             <div className="card-hairline p-6 md:p-8">
-              <ShippingLabel />
-              <p className="mt-6 text-center font-mono text-mono-label uppercase text-ash">Example label. Your name goes here.</p>
+              <LabelMaker variant="teaser" />
             </div>
           </Reveal>
         </div>
@@ -94,7 +93,7 @@ export default function Home() {
         </SectionHeading>
         <div className="mt-14 md:mt-16 lg:grid lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-7 lg:col-start-5">
-            <Timeline stops={transit} />
+            <Timeline stops={transit} trace />
           </div>
         </div>
       </Section>

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Inter, Montserrat } from "next/font/google";
+import { ConsoleTrigger } from "@/components/console/ConsoleTrigger";
 import { Cursor } from "@/components/Cursor";
 import { Footer } from "@/components/Footer";
 import { NavBar } from "@/components/NavBar";
@@ -51,6 +52,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Footer />
         <SmoothScroll />
         <Cursor />
+        <ConsoleTrigger />
       </body>
     </html>
   );

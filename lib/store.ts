@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 
 // Tiny localStorage-backed stores, shared across components and tabs.
-function createStore<T>(key: string, fallback: T, parse: (raw: string) => T) {
+function createStore<T>(key: string, fallback: T, parse: (raw: string) => T, area: "localStorage" | "sessionStorage" = "localStorage") {
   const listeners = new Set<() => void>();
   let cache: { raw: string | null; value: T } | null = null;
 
@@ -11,7 +11,7 @@ function createStore<T>(key: string, fallback: T, parse: (raw: string) => T) {
     if (typeof window === "undefined") return fallback;
     let raw: string | null = null;
     try {
-      raw = window.localStorage.getItem(key);
+      raw = window[area].getItem(key);
     } catch {
       return fallback;
     }
@@ -30,7 +30,7 @@ function createStore<T>(key: string, fallback: T, parse: (raw: string) => T) {
 
   const write = (value: T) => {
     try {
-      window.localStorage.setItem(key, JSON.stringify(value));
+      window[area].setItem(key, JSON.stringify(value));
     } catch {
       /* private mode: keep it in memory for this page */
       cache = { raw: JSON.stringify(value), value };
@@ -41,6 +41,7 @@ function createStore<T>(key: string, fallback: T, parse: (raw: string) => T) {
   const subscribe = (l: () => void) => {
     listeners.add(l);
     const onStorage = (e: StorageEvent) => e.key === key && l();
+    // (storage events only fire across tabs; same-tab writes notify listeners directly)
     window.addEventListener("storage", onStorage);
     return () => {
       listeners.delete(l);
@@ -91,3 +92,8 @@ export function clearQuote() {
 }
 /** Current quote list, read once (for prefilling forms). */
 export const readQuote = () => quote.read();
+
+/* ---- Label maker: the visitor's brand, for this tab only ---- */
+const labelBrand = createStore<string>("mc:label-brand", "", (raw) => String(JSON.parse(raw) ?? "").slice(0, 40), "sessionStorage");
+export const useLabelBrand = labelBrand.use;
+export const setLabelBrand = (v: string) => labelBrand.write(v.slice(0, 40));

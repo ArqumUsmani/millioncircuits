@@ -26,6 +26,7 @@ const arg = (k, d) => {
 };
 const URL = arg("--url", "http://localhost:3100");
 const SHOTS = arg("--shots", null);
+const MAIL_LOG = arg("--mail-log", null); // with scripts/smtp-sink.mjs: test a real send
 const PATHS = (arg("--paths", "/,/products,/dropshipping,/services,/about,/contact,/legal/warranty") || "/").split(",");
 const WIDTHS = [1440, 768, 390];
 const TOL = 0.5;
@@ -238,7 +239,7 @@ for (const route of PATHS) {
 
     /* Fields: 56px; the RFQ spine runs through its dots' centres */
     const form = await page.evaluate(() => {
-      const fields = [...document.querySelectorAll("main input:not([type=checkbox]):not([tabindex='-1']), main select, main textarea")]
+      const fields = [...document.querySelectorAll("main input:not([type=checkbox]):not([type=file]):not([tabindex='-1']), main select, main textarea")]
         .filter((e) => e.getClientRects().length && !e.closest(".sr-only"))
         .map((e) => ({ tag: e.tagName, h: e.getBoundingClientRect().height }));
       const spine = document.querySelector("form [data-spine]");
@@ -470,11 +471,139 @@ for (const route of PATHS) {
   await page.waitForTimeout(300);
   const litAfter = await page.locator("form [data-lit]").count();
   check(litAfter === litBefore + 2, `RFQ: each valid field lights its dot (${litBefore} → ${litAfter})`);
-  await page.getByRole("button", { name: "Send quote request" }).click();
-  await page.waitForTimeout(1500);
-  const alert = (await page.locator("form [role=alert]").textContent()) ?? "";
-  check(/isn't connected yet/.test(alert) && (await page.locator("#part-0").inputValue()) === "SFP-10G-SR", `RFQ: without RESEND_API_KEY it says so and keeps the list`);
+  if (MAIL_LOG) notes.push("n/a  RFQ: graceful failure is checked without --mail-log (mail is configured in this run)");
+  else {
+    await page.getByRole("button", { name: "Send quote request" }).click();
+    await page.waitForTimeout(1500);
+    const alert = (await page.locator("form [role=alert]").textContent()) ?? "";
+    check(/isn't connected yet/.test(alert) && (await page.locator("#part-0").inputValue()) === "SFP-10G-SR", `RFQ: with no mail transport set it says so and keeps the list`);
+  }
   await page.evaluate(() => localStorage.clear());
+  await ctx.close();
+}
+
+/* Phase 4: the part number console */
+{
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  await page.goto(URL + "/", { waitUntil: "load" });
+  await page.waitForTimeout(2200);
+  await page.keyboard.press("/");
+  const dialog = page.getByRole("dialog", { name: /find a part/i });
+  await dialog.waitFor({ timeout: 5000 });
+  check(await page.evaluate(() => document.activeElement?.getAttribute("role") === "combobox"), 'console: "/" opens it with the input focused');
+  const geo = await page.evaluate(() => {
+    const d = document.querySelector(".console-panel");
+    const panel = d.getBoundingClientRect();
+    const inp = document.querySelector("[role=combobox]");
+    const input = inp.getBoundingClientRect();
+    return { r: getComputedStyle(d).borderTopLeftRadius, inset: input.left - panel.left, ir: getComputedStyle(inp).borderTopLeftRadius, h: input.height };
+  });
+  check(geo.r === "24px" && near(geo.inset, 8) && geo.ir === "16px" && geo.h === 56, "console: radius-xl panel, 56px input 8px in at radius 16 (" + [geo.r, geo.inset, geo.ir, geo.h].join(", ") + ")");
+  await page.keyboard.type("c9300 48p");
+  await page.waitForTimeout(150);
+  const firstOpt = await page.locator("[role=option]").first().textContent();
+  const activeId = await page.locator("[role=combobox]").getAttribute("aria-activedescendant");
+  check(/C9300-48P/.test(firstOpt ?? "") && !!activeId, "console: fuzzy match puts C9300-48P first, active option announced");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(200);
+  const logLine = await dialog.locator("[aria-live]").textContent();
+  check(/C9300-48P added\. 1 item/.test(logLine ?? ""), "console: Enter adds to the quote (" + (logLine ?? "").trim() + ")");
+  await page.locator("[role=combobox]").fill("xyz-999");
+  await page.waitForTimeout(150);
+  check((await page.locator("[role=option]", { hasText: "custom part" }).count()) === 1, "console: an unknown number can be requested as a custom part");
+  await page.keyboard.press("ArrowDown");
+  let trapped = true;
+  for (let i = 0; i < 6; i++) {
+    await page.keyboard.press("Tab");
+    trapped = trapped && (await page.evaluate(() => !!document.activeElement?.closest("[role=dialog]")));
+  }
+  check(trapped, "console: Tab stays inside the dialog");
+  check(await page.evaluate(() => document.querySelector("#board").inert && document.querySelector("body > header").inert), "console: the page behind is inert");
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(200);
+  check((await page.getByRole("dialog").count()) === 0, "console: Esc closes it");
+  await page.getByRole("link", { name: "Find a part" }).click();
+  await page.waitForTimeout(400);
+  check((await page.getByRole("dialog", { name: /find a part/i }).count()) === 1 && new globalThis.URL(page.url()).pathname === "/", 'console: the hero\'s "Find a part" opens it (no navigation)');
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(100);
+  const focusBack = await page.evaluate(() => document.activeElement?.textContent?.trim());
+  check(/Find a part/i.test(focusBack ?? ""), "console: focus returns to the control that opened it");
+
+  /* Order in transit: a packet rides the trace; the last stop fires the arrow */
+  const ol = page.locator("ol.timeline-trace");
+  await ol.evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.62 + 150));
+  await page.waitForTimeout(500);
+  const mid = await ol.evaluate((el) => {
+    const fill = el.querySelector("[data-fill]").getBoundingClientRect();
+    const pk = el.querySelector("[data-packet]");
+    const pr = pk.getBoundingClientRect();
+    return { fillBottom: fill.bottom, packetCy: pr.top + pr.height / 2, op: getComputedStyle(pk).opacity, arrow: !!el.querySelector(".arrow-fire") };
+  });
+  check(mid.op === "1" && near(mid.packetCy, mid.fillBottom, 1) && !mid.arrow, "transit: mid-way the packet rides the head of the trace (" + mid.packetCy.toFixed(1) + " / " + mid.fillBottom.toFixed(1) + ")");
+  await ol.evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().bottom + window.scrollY));
+  await page.waitForTimeout(700);
+  const end = await ol.evaluate((el) => ({ arrow: !!el.querySelector("li:last-child .arrow-fire"), reached: el.querySelectorAll("[data-dot][data-reached]").length }));
+  check(end.arrow && end.reached === 4, "transit: the last stop fires the logo's arrow");
+  await page.evaluate(() => localStorage.clear());
+  await ctx.close();
+}
+
+/* Phase 4: the label maker (Million Circuits disappears; the logo stays local) */
+{
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  await page.goto(URL + "/dropshipping#label-maker", { waitUntil: "load" });
+  await page.waitForTimeout(800);
+  const maker = page.locator("#label-maker");
+  const brands = () => maker.locator("[data-brand]").allTextContents();
+  const before = await brands();
+  check(before.length === 4 && before.every((b) => b === "Million Circuits"), "label maker: starts as a Million Circuits parcel (" + before.length + " places)");
+  await maker.getByLabel("Your company name").fill("Northwind IT");
+  await page.waitForTimeout(400);
+  const after = await brands();
+  const leftover = await maker.locator("figure").evaluateAll((fs) => fs.some((f) => /Million Circuits/i.test(f.textContent)));
+  const counter = await maker.locator("[aria-live]").last().textContent();
+  check(after.every((b) => b === "Northwind IT") && !leftover && /: 0/.test(counter ?? ""), "label maker: typing rewrites label and slip; Million Circuits disappears (" + (counter ?? "").trim() + ")");
+  const marks = await maker.locator("figure img").count();
+  await maker.locator("input[type=file]").setInputFiles(path.join(here, "..", "public", "brand", "logo-mark-44.png"));
+  await page.waitForTimeout(400);
+  const src = await maker.locator("figure img").first().getAttribute("src");
+  check(marks === 0 && (src ?? "").startsWith("data:image/png"), "label maker: an uploaded logo replaces the initials, read locally (data URL)");
+  await page.goto(URL + "/", { waitUntil: "load" });
+  await page.waitForTimeout(2200);
+  const teaser = await page.locator("section[aria-labelledby=dropship] [data-brand]").allTextContents();
+  check(teaser.length === 2 && teaser.every((b) => b === "Northwind IT"), "label maker: the home teaser shows the same brand (this tab)");
+  await ctx.close();
+}
+
+/* RFQ end to end through SMTP (only with --mail-log and the sink running) */
+if (MAIL_LOG) {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  await page.goto(URL + "/contact", { waitUntil: "load" });
+  await page.waitForTimeout(800);
+  await page.locator("#part-0").fill("C9300-48P");
+  await page.locator("#qty-0").fill("3");
+  await page.getByRole("button", { name: "Add a line" }).click();
+  await page.locator("#part-1").fill("SFP-10G-SR");
+  await page.locator("#name").fill("Test Buyer");
+  await page.locator("#email").fill("buyer@example.test");
+  await page.locator("#company").fill("Example Systems");
+  await page.getByRole("button", { name: "Send quote request" }).click();
+  await page.getByRole("heading", { name: /Sent\./ }).waitFor({ timeout: 15000 });
+  await page.waitForTimeout(200);
+  const focused = await page.evaluate(() => document.activeElement?.textContent ?? "");
+  const arrow = await page.locator(".arrow-fire").count();
+  check(/Sent\./.test(focused) && arrow === 1, "RFQ: on send, the success state takes focus and the logo's arrow fires");
+  const { readFile: rf } = await import("node:fs/promises");
+  const mails = (await rf(MAIL_LOG, "utf8")).trim().split("\n").filter(Boolean).map((l) => JSON.parse(l));
+  const m = mails[mails.length - 1];
+  check(
+    !!m && m.to.includes("quote@example.test") && /C9300-48P/.test(m.raw) && /SFP-10G-SR/.test(m.raw) && /Reply-To: Test Buyer <buyer@example\.test>/i.test(m.raw),
+    "RFQ: the e-mail reached the SMTP inbox with both lines and Reply-To set",
+  );
   await ctx.close();
 }
 

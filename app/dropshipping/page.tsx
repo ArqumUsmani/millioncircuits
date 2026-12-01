@@ -7,7 +7,7 @@ import { PageHero } from "@/components/PageHero";
 import { Reveal } from "@/components/Reveal";
 import { Section } from "@/components/Section";
 import { SectionHeading } from "@/components/SectionHeading";
-import { ShippingLabel } from "@/components/ShippingLabel";
+import { LabelMaker } from "@/components/label/LabelMaker";
 import { Timeline, type Stop } from "@/components/Timeline";
 
 export const metadata: Metadata = {
@@ -109,13 +109,8 @@ export default function DropshippingPage() {
         <SectionHeading index="03" label="Label maker" id="label-maker-title" lead="Type your company name and add your logo. The label and slip rewrite with your brand, and we disappear from them.">
           See your parcel <em>before it ships.</em>
         </SectionHeading>
-        <div className="mt-14 grid gap-8 md:mt-16 lg:grid-cols-12">
-          <div className="lg:col-span-6 lg:col-start-4">
-            <div className="card-hairline p-6 md:p-8">
-              <ShippingLabel />
-              <p className="mt-6 text-center font-mono text-mono-label uppercase text-ash">Placeholder: the live label maker lands in phase 4</p>
-            </div>
-          </div>
+        <div className="card-hairline mt-14 p-6 md:mt-16 md:p-8">
+          <LabelMaker />
         </div>
       </Section>
 

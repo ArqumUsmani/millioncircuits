@@ -1,6 +1,5 @@
 "use server";
 
-import { Resend } from "resend";
 import { quoteSchema, type QuoteData } from "@/lib/quote-schema";
 
 export type SendResult = { ok: true } | { ok: false; reason: "invalid" | "not-configured" | "failed" };
@@ -39,9 +38,13 @@ ${d.notes ? `<p style="white-space:pre-wrap;margin-top:16px">${esc(d.notes)}</p>
 }
 
 /**
- * Sends an RFQ to the sales inbox through Resend. Fails gracefully: without
- * RESEND_API_KEY / QUOTE_TO_EMAIL it says so, and the form keeps the
- * visitor's list so nothing is lost.
+ * Sends an RFQ to the sales inbox. Transport, in order:
+ *   1. SMTP (the cPanel mailbox): SMTP_HOST, SMTP_USER, SMTP_PASSWORD
+ *      (+ SMTP_PORT, default 465 with TLS; SMTP_SECURE=false for STARTTLS/plain)
+ *   2. Resend: RESEND_API_KEY
+ * The recipient is QUOTE_TO_EMAIL (or the SMTP user). Fails gracefully: with
+ * neither configured it says so, and the form keeps the visitor's list.
+ * Credentials live only in server environment variables.
  */
 export async function sendQuote(input: unknown): Promise<SendResult> {
   const parsed = quoteSchema.safeParse(input);
@@ -49,20 +52,44 @@ export async function sendQuote(input: unknown): Promise<SendResult> {
   const d = parsed.data;
   if (d.website) return { ok: true }; // a bot filled the honeypot: accept silently, send nothing
 
-  const key = process.env.RESEND_API_KEY;
-  const to = process.env.QUOTE_TO_EMAIL;
-  if (!key || !to) {
-    console.warn("[rfq] RESEND_API_KEY or QUOTE_TO_EMAIL is not set; the quote was not sent.");
+  const env = process.env;
+  const smtp = env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASSWORD;
+  const to = (env.QUOTE_TO_EMAIL || (smtp ? env.SMTP_USER : "") || "").split(",").map((x) => x.trim()).filter(Boolean);
+  if ((!smtp && !env.RESEND_API_KEY) || !to.length) {
+    console.warn("[rfq] No mail transport configured (SMTP_* or RESEND_API_KEY + QUOTE_TO_EMAIL); the quote was not sent.");
     return { ok: false, reason: "not-configured" };
   }
-  const from = process.env.QUOTE_FROM_EMAIL || "Million Circuits quotes <onboarding@resend.dev>";
   const { text, html } = render(d);
+  const subject = `${TOPIC[d.topic]}: ${d.parts.length} line${d.parts.length === 1 ? "" : "s"} from ${d.company || d.name}`;
+
   try {
-    const { error } = await new Resend(key).emails.send({
-      from,
-      to: to.split(",").map((s) => s.trim()),
+    if (smtp) {
+      const { createTransport } = await import("nodemailer");
+      const port = Number(env.SMTP_PORT || 465);
+      const transport = createTransport({
+        host: env.SMTP_HOST,
+        port,
+        secure: env.SMTP_SECURE ? env.SMTP_SECURE !== "false" : port === 465,
+        auth: { user: env.SMTP_USER, pass: env.SMTP_PASSWORD },
+        connectionTimeout: 10_000,
+        greetingTimeout: 10_000,
+      });
+      await transport.sendMail({
+        from: env.QUOTE_FROM_EMAIL || `Million Circuits quotes <${env.SMTP_USER}>`,
+        to,
+        replyTo: `${d.name.replace(/[<>"]/g, "")} <${d.email}>`,
+        subject,
+        text,
+        html,
+      });
+      return { ok: true };
+    }
+    const { Resend } = await import("resend");
+    const { error } = await new Resend(env.RESEND_API_KEY).emails.send({
+      from: env.QUOTE_FROM_EMAIL || "Million Circuits quotes <onboarding@resend.dev>",
+      to,
       replyTo: d.email,
-      subject: `${TOPIC[d.topic]}: ${d.parts.length} line${d.parts.length === 1 ? "" : "s"} from ${d.company || d.name}`,
+      subject,
       text,
       html,
     });

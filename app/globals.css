@@ -507,3 +507,19 @@ html.has-cursor :is(input, textarea, select, [contenteditable="true"]) { cursor:
 .packet {
   transition: transform 700ms var(--ease-signature), opacity 150ms var(--ease-signature);
 }
+
+/* ═══════════════ Phase 4: console, label maker, order in transit ═══════════════ */
+.console-enter { animation: fade-in 300ms var(--ease-signature) both; }
+.console-panel { animation: rise-in 300ms var(--ease-signature) both; }
+@media (prefers-reduced-motion: reduce) { .console-panel { animation-name: fade-in; } }
+/* Label maker: the parcel rewrites when it changes hands (ours → yours). */
+.label-swap { animation: rise-in 300ms var(--ease-signature) both; }
+@media (prefers-reduced-motion: reduce) { .label-swap { animation-name: fade-in; } }
+/* Order in transit: the Timeline's spine is a circuit trace and a packet rides it. */
+.timeline-trace [data-fill] { background: var(--art-circuit); box-shadow: 0 0 6px var(--art-glow); }
+.timeline-trace [data-packet] {
+  box-shadow: 0 0 0 4px var(--signal-soft), 0 0 12px var(--art-glow);
+  transition: opacity 150ms var(--ease-signature);
+}
+[data-lights="off"] .timeline-trace [data-fill] { box-shadow: none; }
+[data-lights="off"] .timeline-trace [data-packet] { box-shadow: none; }
