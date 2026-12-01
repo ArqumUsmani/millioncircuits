@@ -1,0 +1,352 @@
+@import "tailwindcss";
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   BRAND LAYER: Million Circuits
+   Client  Million Circuits, IT hardware sales and dropshipping
+   Source  Assets/Logo.jpeg and the site brief (claude-code-prompt.md)
+   Mapped  2026-12-01, on the Arqum Design System (starter/theme.css)
+
+   Two sides of the board. Every section sets data-board="light" | "dark" and
+   the same seven roles resolve to that side's values, so every component
+   works on both. One accent only: signal.
+
+   Contrast (WCAG 2.x), checked 2026-12-01      light   dark
+     ink on paper / fog                          16.4 / 17.5   16.4 / 14.5
+     graphite on paper / fog                     10.1 / 10.8   11.8 / 10.4
+     ash on paper / fog                           5.4 /  5.8    6.7 /  5.9
+     signal on paper / fog                        5.1 /  5.4    7.3 /  6.4
+     on-signal on signal                          5.1           7.3
+     line-strong (= ash) control borders          ≥ 3:1 both sides
+   mist is decorative only (hairlines), never the only edge of a control
+   that has no label.
+
+   Imagery colours from the logo (#338ED9 circuit blue, #9DD1EC glow,
+   #0B376A and #134A7E navy) are for traces, the hero art and the M
+   animation only: --art-*, never UI chrome.
+
+   Fonts: display Montserrat (matches the wordmark), sans Inter, mono
+   Geist Mono, loaded with next/font in app/layout.tsx.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root,
+[data-board="light"] {
+  --paper: #f5f8fc;
+  --fog: #ffffff;
+  --mist: #d5e0ec;
+  --ink: #061a33;
+  --graphite: #2b3f57;
+  --ash: #56677c;
+  --signal: #1b6cb5;
+  --signal-soft: #1b6cb526;
+  --on-signal: #f5f8fc;
+  color-scheme: light;
+}
+
+[data-board="dark"] {
+  --paper: #061a33;
+  --fog: #0b2545;
+  --mist: #1e3a5c;
+  --ink: #f5f8fc;
+  --graphite: #c9d6e3;
+  --ash: #8fa3b8;
+  --signal: #5cb1dd;
+  --signal-soft: #5cb1dd26;
+  --on-signal: #061a33;
+  color-scheme: dark;
+}
+
+:root,
+[data-board] {
+  --line-strong: var(--ash);
+}
+
+:root {
+  /* Imagery only (traces, hero art, the M animation). */
+  --art-circuit: #338ed9;
+  --art-glow: #9dd1ec;
+  --art-navy: #0b376a;
+  --art-navy-2: #134a7e;
+  /* The logo disc stays light on both sides: the mark is drawn for a light ground. */
+  --logo-ground: #f5f8fc;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-fog: var(--fog);
+  --color-mist: var(--mist);
+  --color-ink: var(--ink);
+  --color-graphite: var(--graphite);
+  --color-ash: var(--ash);
+  --color-signal: var(--signal);
+  --color-signal-soft: var(--signal-soft);
+  --color-on-signal: var(--on-signal);
+  --color-line-strong: var(--line-strong);
+
+  --font-display: var(--font-montserrat), system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   SYSTEM LAYER (Arqum Design System, never edited per project)
+   ═══════════════════════════════════════════════════════════════════════════ */
+@theme {
+  --font-display--font-feature-settings: "lnum" 1, "pnum" 1;
+
+  --text-display-2xl: clamp(3.75rem, min(19vw, 23vh), 15rem);
+  --text-display-2xl--line-height: 0.82;
+  --text-display-2xl--letter-spacing: -0.045em;
+  --text-display-2xl--font-weight: 700;
+  --text-display-xl: clamp(3rem, 7.5vw, 7rem);
+  --text-display-xl--line-height: 0.92;
+  --text-display-xl--letter-spacing: -0.035em;
+  --text-display-xl--font-weight: 600;
+  --text-display-l: clamp(2.25rem, 4.6vw, 4.5rem);
+  --text-display-l--line-height: 1;
+  --text-display-l--letter-spacing: -0.03em;
+  --text-display-l--font-weight: 600;
+  --text-display-m: clamp(1.75rem, 3.5vw, 2.75rem);
+  --text-display-m--line-height: 1.1;
+  --text-display-m--letter-spacing: -0.02em;
+  --text-display-m--font-weight: 600;
+  --text-title-l: 1.75rem;
+  --text-title-l--line-height: 2rem; /* 32 */
+  --text-title-l--letter-spacing: -0.02em;
+  --text-title-l--font-weight: 500;
+  --text-title: 1.5rem;
+  --text-title--line-height: 2rem; /* 32 */
+  --text-title--letter-spacing: -0.02em;
+  --text-title--font-weight: 500;
+  --text-body-l: 1.25rem;
+  --text-body-l--line-height: 2rem; /* 32 */
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.75rem; /* 28 */
+  --text-body-s: 0.9375rem;
+  --text-body-s--line-height: 1.5rem; /* 24 */
+  --text-mono-label: 0.75rem;
+  --text-mono-label--line-height: 1rem; /* 16 */
+  --text-mono-label--letter-spacing: 0.08em;
+  --text-mono-label--font-weight: 500;
+  --text-mono-tag: 0.6875rem;
+  --text-mono-tag--line-height: 1rem; /* 16 */
+  --text-mono-tag--letter-spacing: 0.08em;
+  --text-mono-tag--font-weight: 500;
+
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-2xl: 32px;
+  --radius-3xl: 40px;
+
+  --container-page: 1440px;
+  --container-measure: 68ch;
+  --container-heading: 18ch;
+
+  /* Shadows only on floating things. Tinted with the brand ink. */
+  --shadow-float: 0 10px 40px -16px rgb(6 26 51 / 0.25);
+  --shadow-overlay: 0 40px 80px -20px rgb(6 26 51 / 0.35);
+  --shadow-bubble: 0 12px 30px -12px rgb(6 26 51 / 0.45);
+
+  --ease-signature: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --default-transition-timing-function: var(--ease-signature);
+  --default-transition-duration: 300ms;
+}
+
+@layer base {
+  html {
+    background-color: var(--paper);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  /* Sections paint their own paper (bg-paper); chrome inherits only the ink. */
+  [data-board] {
+    color: var(--ink);
+  }
+  * {
+    border-color: var(--mist);
+  }
+  ::selection {
+    background-color: var(--signal);
+    color: var(--on-signal);
+  }
+  :focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  /* Pills keep their round ends under the ring. */
+  .rounded-full:focus-visible {
+    border-radius: 9999px;
+  }
+  button:not(:disabled):active,
+  a.press:active {
+    transform: scale(0.97);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    button:not(:disabled):active,
+    a.press:active {
+      transform: none;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Container: 1440 max, page margin 24 → 96. */
+@utility shell {
+  width: 100%;
+  max-width: var(--container-page);
+  margin-inline: auto;
+  padding-inline: clamp(1.5rem, 5vw, 6rem);
+}
+
+/* Hairline card: one border weight, 1px, everywhere. */
+@utility card-hairline {
+  background-color: var(--fog);
+  border: 1px solid var(--mist);
+  border-radius: var(--radius-xl);
+}
+
+/* Pills by geometry (rounded-geometry skill): text side (h − 1lh)/2 + r(1 − π/4);
+   icon side (h − icon)/2; both net of the border.
+   pill-12 · pill-border · pill-icon-start | pill-icon-end with [--pill-icon:14px] */
+@utility pill-* {
+  --pill-h: calc(var(--spacing) * --value(number));
+  --pill-text: calc((var(--pill-h) - 1lh) / 2 + var(--pill-h) / 2 * (1 - pi / 4));
+  --pill-end: calc((var(--pill-h) - var(--pill-icon, 1em)) / 2);
+  height: var(--pill-h);
+  border-radius: calc(infinity * 1px);
+  padding-inline-start: calc(var(--pill-ps, var(--pill-text)) - var(--pill-bw, 0px));
+  padding-inline-end: calc(var(--pill-pe, var(--pill-text)) - var(--pill-bw, 0px));
+}
+@utility pill-border {
+  --pill-bw: 1px;
+  border-width: 1px;
+}
+@utility pill-icon-start {
+  --pill-ps: var(--pill-end);
+}
+@utility pill-icon-end {
+  --pill-pe: var(--pill-end);
+}
+
+/* Faint PCB grid for dark board sections. Imagery, so it uses --art-*. */
+@utility pcb-grid {
+  background-image:
+    linear-gradient(to right, rgb(51 142 217 / 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(51 142 217 / 0.06) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Reduced transparency: translucent chrome turns solid. */
+@media (prefers-reduced-transparency: reduce) {
+  .chrome-glass {
+    background-color: var(--paper) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+/* ───── Flourishes (one per hover) ───── */
+
+/* Button: the arrow's shaft is a short trace; on hover it redraws and the
+   head slides 2px along it. */
+@keyframes trace-draw {
+  from { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  to { stroke-dasharray: 1; stroke-dashoffset: 0; }
+}
+.btn-icon .icon-head { transition: transform 300ms var(--ease-signature); }
+.group\/btn:hover .btn-icon .icon-trace { animation: trace-draw 300ms var(--ease-signature); }
+.group\/btn:hover .btn-icon .icon-head { transform: translateX(2px); }
+.group\/btn:hover .btn-icon:has(.icon-head[d^="M5"]) .icon-head { transform: translate(1.5px, -1.5px); }
+.group\/btn:hover .btn-icon:has(.icon-head[d^="m3"]) .icon-head { transform: translateY(2px); }
+
+/* Links: the underline is drawn as a trace, left to right. */
+@utility link-trace {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 300ms var(--ease-signature);
+  &:hover, &:focus-visible { background-size: 100% 1px; }
+}
+
+/* SectionHeading eyebrow rule: a 32px hairline that lights as a trace when the
+   current reaches its section. */
+.eyebrow-rule::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--art-circuit);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 600ms var(--ease-signature);
+}
+[data-lit] .eyebrow-rule::after,
+.trace-static .eyebrow-rule::after { transform: scaleX(1); }
+[data-lights="off"] .eyebrow-rule::after { background: var(--mist); }
+
+/* ───── Lenis ───── */
+html.lenis, html.lenis body { height: auto; }
+.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+.lenis [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
+
+/* ───── The Signal Path (imagery colours only) ───── */
+.trace path { fill: none; }
+.trace-base { stroke: var(--art-circuit); stroke-opacity: 0.22; stroke-width: 1; }
+.trace-lit { stroke: var(--art-circuit); stroke-width: 1; }
+.trace-pulse {
+  stroke: var(--art-glow);
+  stroke-width: 2;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 4px var(--art-glow)) drop-shadow(0 0 12px var(--art-circuit));
+}
+.trace-branch {
+  stroke: var(--art-circuit);
+  stroke-width: 1;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 300ms var(--ease-signature);
+}
+.trace-node { fill: var(--art-navy); stroke: var(--art-circuit); stroke-width: 1; transition: fill 300ms var(--ease-signature); }
+.trace-pad { fill: var(--art-circuit); opacity: 0.4; transition: opacity 300ms var(--ease-signature); }
+.trace-halo { opacity: 0; transition: opacity 600ms var(--ease-signature); }
+[data-node][data-lit] .trace-branch { stroke-dashoffset: 0; }
+[data-node][data-lit] .trace-node { fill: var(--art-glow); }
+[data-node][data-lit] .trace-pad { opacity: 1; }
+[data-node][data-lit] .trace-halo { opacity: 1; }
+.trace[data-lights="off"] .trace-halo { display: none; }
+.trace-bar { background: var(--art-circuit); box-shadow: 0 0 8px var(--art-glow); }
+[data-lights="off"] .trace-bar { box-shadow: none; }
+
+/* Mobile menu items: rise 16px and fade, 60ms stagger. */
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+.menu-item { animation: rise-in 600ms var(--ease-signature) both; }
+@media (prefers-reduced-motion: reduce) {
+  .menu-item { animation-name: fade-in; }
+}
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* Reveals start hidden only when JS runs (html.js is set before paint). */
+.js [data-reveal] { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .js [data-reveal] { opacity: 1; } }

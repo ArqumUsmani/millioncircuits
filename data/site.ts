@@ -1,0 +1,40 @@
+// Site-wide facts. Every contact detail, stat and testimonial lives here.
+// Nothing is invented: unconfirmed values are `todo(...)` and render as
+// visible placeholders until the client supplies them.
+
+export type Todo = { todo: string };
+export const todo = (what: string): Todo => ({ todo: what });
+export const isTodo = (v: unknown): v is Todo => typeof v === "object" && v !== null && "todo" in v;
+
+export const site = {
+  name: "Million Circuits",
+  role: "IT hardware, sourced and shipped under your name.",
+  url: todo("production domain, e.g. https://millioncircuits.com"),
+
+  contact: {
+    email: todo("sales e-mail address"),
+    phone: todo("sales phone number"),
+    address: todo("warehouse / office address"),
+    hours: todo("business hours and time zone"),
+  },
+
+  // Where orders ship from (About page). Confirm before publishing.
+  shipsFrom: todo("ship-from locations"),
+
+  // Stats and testimonials: empty until real, verifiable numbers and quotes exist.
+  stats: [] as { label: string; value: string; source: string }[],
+  testimonials: [] as { quote: string; name: string; company: string }[],
+
+  nav: [
+    { label: "Products", href: "/products" },
+    { label: "Dropshipping", href: "/dropshipping" },
+    { label: "Services", href: "/services" },
+    { label: "About", href: "/about" },
+  ],
+
+  legal: [
+    { label: "Privacy", href: "/legal/privacy" },
+    { label: "Terms", href: "/legal/terms" },
+    { label: "Warranty and returns", href: "/legal/warranty" },
+  ],
+} as const;

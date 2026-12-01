@@ -1,0 +1,337 @@
+#!/usr/bin/env node
+// Design-system pixel checks in a real browser (Playwright, Chromium).
+//
+//   npm run build && npx next start -p 3100 &
+//   node scripts/pixel-check.mjs [--url http://localhost:3100] [--shots <dir>]
+//
+// At 1440, 768 and 390 it measures:
+//   · NavBar: 66px bar; logo disc concentric with the start (centre h/2 from the edge);
+//     the end control 8px + 1px border from top, bottom and end (pill in pill)
+//   · control heights against their tokens
+//   · every pill's padding by geometry and every end icon's centre h/2 from its end
+//     (the rounded-geometry skill's verify.js)
+//   · corner badge insets of 8 (when the page has badges)
+//   · the Signal Path: spine through every node's centre, node level with its "(NN)"
+//   · Menu and Close land on the same pixel (phones)
+//   · contrast of every text pair on both sides of the board, plus a sweep of real text
+// and, once: reduced motion (trace lit, no progress bar), the lights switch, keyboard focus.
+import { chromium } from "playwright";
+import { mkdir, readFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const arg = (k, d) => {
+  const i = process.argv.indexOf(k);
+  return i > 0 ? process.argv[i + 1] : d;
+};
+const URL = arg("--url", "http://localhost:3100");
+const SHOTS = arg("--shots", null);
+const PATHS = (arg("--paths", "/") || "/").split(",");
+const WIDTHS = [1440, 768, 390];
+const TOL = 0.5;
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const verifyJs = await readFile(path.join(here, "verify-pills.js"), "utf8");
+
+const fails = [];
+const notes = [];
+const check = (ok, msg) => (ok ? notes.push(`ok   ${msg}`) : fails.push(`FAIL ${msg}`));
+const near = (a, b, t = TOL) => Math.abs(a - b) <= t;
+
+const browser = await chromium.launch();
+if (SHOTS) await mkdir(SHOTS, { recursive: true });
+
+async function settle(page) {
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    // Walk the page so every reveal fires, then return to the top.
+    const step = Math.max(200, window.innerHeight / 2);
+    for (let y = 0; y < document.documentElement.scrollHeight; y += step) {
+      window.scrollTo(0, y);
+      await new Promise((r) => setTimeout(r, 60));
+    }
+    window.scrollTo(0, 0);
+    await new Promise((r) => setTimeout(r, 900));
+  });
+}
+
+for (const route of PATHS) {
+  for (const width of WIDTHS) {
+    const ctx = await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    // Links prefetch routes that later phases build; their 404s are expected until then.
+    page.on("console", (m) => m.type() === "error" && !/status of 404/.test(m.text()) && errors.push(m.text()));
+    await page.goto(URL + route, { waitUntil: "load" });
+    await page.waitForTimeout(1500); // lazy chunks (Lenis, GSAP) after hydration
+    await settle(page);
+    const tag = `${route} @${width}`;
+    check(errors.length === 0, `${tag} no console errors${errors.length ? ": " + errors.join(" | ") : ""}`);
+
+    /* NavBar geometry, measured past the hero (where the primary has appeared) */
+    await page.evaluate(() => window.scrollTo(0, window.innerHeight * 1.5));
+    await page.waitForTimeout(700);
+    const nav = await page.evaluate(() => {
+      const bar = document.querySelector('nav[aria-label="Main"]').getBoundingClientRect();
+      const disc = document.querySelector('nav[aria-label="Main"] a > span[aria-hidden]').getBoundingClientRect();
+      const ends = [...document.querySelectorAll('nav[aria-label="Main"] > div:last-child > *')]
+        .map((e) => ({ r: e.getBoundingClientRect(), vis: getComputedStyle(e).display !== "none" }))
+        .filter((e) => e.vis)
+        .map((e) => e.r);
+      const end = ends[ends.length - 1];
+      return {
+        h: bar.height,
+        discD: disc.height,
+        discCx: disc.left + disc.width / 2 - bar.left,
+        discCy: disc.top + disc.height / 2 - bar.top,
+        endH: end.height,
+        endTop: end.top - bar.top,
+        endBottom: bar.bottom - end.bottom,
+        endRight: bar.right - end.right,
+      };
+    });
+    check(near(nav.h, 66), `${tag} nav bar 66px (got ${nav.h})`);
+    check(nav.discD === 32 && near(nav.discCx, nav.h / 2) && near(nav.discCy, nav.h / 2), `${tag} logo disc 32px, concentric with the bar's start (centre ${nav.discCx.toFixed(1)}, ${nav.discCy.toFixed(1)}; want ${nav.h / 2})`);
+    check(nav.endH === 48 && near(nav.endTop, 9) && near(nav.endBottom, 9) && near(nav.endRight, 9), `${tag} end control 48px, 8 + 1px border from top/bottom/end (${nav.endTop}/${nav.endBottom}/${nav.endRight})`);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(500);
+
+    /* Control heights against tokens */
+    const heights = await page.evaluate(() => {
+      const q = (s) => [...document.querySelectorAll(s)].filter((e) => e.getClientRects().length && getComputedStyle(e).display !== "none");
+      const h = (e) => e.getBoundingClientRect().height;
+      return {
+        navLinks: q('nav[aria-label="Main"] ul a').map(h),
+        tags: q(".pill-8").map(h),
+        status: q(".pill-6").map(h),
+        chips: q(".pill-10").map(h),
+        btn48: q("main .pill-12, header .pill-12").map(h),
+        btn56: q("main .pill-14:not([class*='md:pill-16'])").map(h),
+        btnXl: q("main [class*='md:pill-16']").map(h),
+      };
+    });
+    const allAre = (arr, v) => arr.every((x) => near(x, v));
+    check(allAre(heights.navLinks, 32), `${tag} nav links 32 (${[...new Set(heights.navLinks)]})`);
+    check(allAre(heights.tags.filter((x) => x !== 0), 32), `${tag} tags/nav pills 32 (${[...new Set(heights.tags)]})`);
+    check(allAre(heights.status, 24), `${tag} status pills 24 (${[...new Set(heights.status)]})`);
+    check(allAre(heights.chips, 40), `${tag} chips/switch 40 (${[...new Set(heights.chips)]})`);
+    check(allAre(heights.btn48, 48), `${tag} buttons 48 (${[...new Set(heights.btn48)]})`);
+    check(allAre(heights.btn56, 56), `${tag} large buttons 56 (${[...new Set(heights.btn56)]})`);
+    check(allAre(heights.btnXl, width >= 768 ? 64 : 56), `${tag} closing CTA ${width >= 768 ? 64 : 56} (${[...new Set(heights.btnXl)]})`);
+
+    /* Pill geometry: rounded-geometry verify.js */
+    const pills = await page.evaluate(verifyJs);
+    const iconRows = pills.filter((r) => r.iconOffBy !== undefined);
+    const badIcons = iconRows.filter((r) => Math.abs(r.iconOffBy) > TOL);
+    check(badIcons.length === 0, `${tag} ${iconRows.length} end icons centred h/2 from their end${badIcons.length ? ": " + JSON.stringify(badIcons) : ""}`);
+    const textRows = pills.filter((r) => r.iconOffBy === undefined && r.textPill);
+    const badText = textRows.filter((r) => !near(r.pl, r.idealText) || !near(r.pr, r.idealText));
+    check(badText.length === 0, `${tag} ${textRows.length} text pills padded by geometry${badText.length ? ": " + JSON.stringify(badText) : ""}`);
+
+    /* Corner badges: 8px from the frame's outer edge */
+    const badges = await page.evaluate(() =>
+      [...document.querySelectorAll("[data-badge]")].map((b) => {
+        const f = b.offsetParent.getBoundingClientRect();
+        const r = b.getBoundingClientRect();
+        return { left: r.left - f.left, top: r.top - f.top };
+      }),
+    );
+    if (badges.length) check(badges.every((b) => near(b.left, 8) && near(b.top, 8)), `${tag} ${badges.length} corner badges inset 8`);
+    else notes.push(`n/a  ${tag} no corner badges on this page yet`);
+
+    /* The Signal Path */
+    if (width >= 768) {
+      const trace = await page.evaluate(() => {
+        const svg = document.querySelector("svg.trace");
+        if (!svg || !svg.getClientRects().length) return null;
+        const base = svg.querySelector("path.trace-base");
+        if (!base) return null;
+        const spine = base.getAttribute("d");
+        const sx = parseFloat(/^M([\d.]+)/.exec(spine)[1]);
+        const sr = svg.getBoundingClientRect();
+        return {
+          sx,
+          nodes: [...svg.querySelectorAll("[data-node]")].map((g, i) => {
+            const c = g.querySelector("circle.trace-node");
+            const idx = document.querySelectorAll("[data-trace-node]")[i].getBoundingClientRect();
+            return { cx: +c.getAttribute("cx"), cy: +c.getAttribute("cy") + sr.top, textCy: idx.top + idx.height / 2 };
+          }),
+        };
+      });
+      check(!!trace && trace.nodes.length > 0, `${tag} trace drawn with ${trace?.nodes.length ?? 0} nodes`);
+      if (trace) {
+        check(trace.nodes.every((n) => n.cx === trace.sx), `${tag} spine runs through every node centre (x ${trace.sx})`);
+        check(trace.nodes.every((n) => near(n.cy, n.textCy, 1)), `${tag} nodes level with their "(NN)" line (${trace.nodes.map((n) => (n.cy - n.textCy).toFixed(1)).join(", ")})`);
+      }
+    }
+
+    /* Menu → Close on the same pixel */
+    if (width < 1024) {
+      const btn = page.locator('button[aria-controls="site-menu"]');
+      const a = await btn.boundingBox();
+      await btn.click();
+      await page.waitForTimeout(400);
+      const b = await btn.boundingBox();
+      const outsideFocusable = await page.evaluate(() => document.querySelector("#board").inert && document.querySelector("body > footer").inert);
+      check(a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height, `${tag} Close lands exactly where Menu was (${a.x},${a.y} ${a.width}×${a.height})`);
+      check(outsideFocusable, `${tag} page behind the menu is inert`);
+      if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `menu-${width}.png`) });
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(300);
+      const focused = await page.evaluate(() => document.activeElement?.getAttribute("aria-controls"));
+      check(focused === "site-menu", `${tag} Esc closes the menu and returns focus to Menu`);
+    }
+
+    /* Contrast: token pairs per side, then a sweep of every text node on the page */
+    const contrast = await page.evaluate(() => {
+      const cv = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+      const rgba = (c) => {
+        cv.clearRect(0, 0, 1, 1);
+        cv.fillStyle = "#000";
+        cv.fillStyle = c;
+        cv.fillRect(0, 0, 1, 1);
+        const d = cv.getImageData(0, 0, 1, 1).data;
+        return [d[0], d[1], d[2], d[3] / 255];
+      };
+      const lum = ([r, g, b]) => {
+        const f = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+      };
+      const ratio = (a, b) => {
+        const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
+        return (x + 0.05) / (y + 0.05);
+      };
+      const over = (fg, bg) => [0, 1, 2].map((i) => fg[i] * fg[3] + bg[i] * (1 - fg[3]));
+      const tokens = {};
+      for (const side of ["light", "dark"]) {
+        const p = document.createElement("div");
+        p.dataset.board = side;
+        document.body.append(p);
+        const cs = getComputedStyle(p);
+        const v = (n) => rgba(cs.getPropertyValue(n).trim());
+        const res = {};
+        for (const fg of ["--ink", "--graphite", "--ash", "--signal"]) for (const bg of ["--paper", "--fog"]) res[`${fg} on ${bg}`] = { r: ratio(over(v(fg), v(bg)), v(bg)), min: 4.5 };
+        res["--on-signal on --signal"] = { r: ratio(v("--on-signal"), v("--signal")), min: 4.5 };
+        for (const bg of ["--paper", "--fog"]) res[`--line-strong (control border) on ${bg}`] = { r: ratio(v("--line-strong"), v(bg)), min: 3 };
+        res["focus ring (--signal) on --paper"] = { r: ratio(v("--signal"), v("--paper")), min: 3 };
+        tokens[side] = res;
+        p.remove();
+      }
+      // Sweep: every element with its own visible text, against its nearest painted background.
+      const bgOf = (el) => {
+        const stack = [];
+        const chrome = el.closest("header");
+        for (let n = el; n && n !== chrome?.parentElement; n = n.parentElement) {
+          const c = rgba(getComputedStyle(n).backgroundColor);
+          if (c[3] > 0) stack.push(c);
+          if (c[3] >= 0.99) break;
+        }
+        let base = [255, 255, 255];
+        if (chrome && !(stack.length && stack[stack.length - 1][3] >= 0.99)) {
+          // Fixed chrome: the page painted under the element's centre.
+          const r = el.getBoundingClientRect();
+          const under = document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2).find((n) => !chrome.contains(n));
+          if (under) base = bgOf(under);
+        }
+        for (let i = stack.length - 1; i >= 0; i--) base = over(stack[i], base);
+        return base;
+      };
+      const bad = [];
+      let n = 0;
+      for (const el of document.querySelectorAll("body *")) {
+        if (!el.getClientRects().length || el.closest("[hidden],[aria-hidden=true],.sr-only,svg")) continue;
+        const own = [...el.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
+        if (!own) continue;
+        const cs = getComputedStyle(el);
+        if (cs.visibility === "hidden" || +cs.opacity === 0) continue;
+        const fg = rgba(cs.color);
+        const bg = bgOf(el);
+        const r = ratio(over(fg, bg), bg);
+        const size = parseFloat(cs.fontSize);
+        const large = size >= 24 || (size >= 18.66 && +cs.fontWeight >= 700);
+        n++;
+        if (r < (large ? 3 : 4.5)) bad.push(`${el.tagName.toLowerCase()} "${el.textContent.trim().slice(0, 24)}" ${r.toFixed(2)}`);
+      }
+      return { tokens, bad, n };
+    });
+    if (width === 1440) {
+      for (const [side, pairs] of Object.entries(contrast.tokens))
+        for (const [pair, { r, min }] of Object.entries(pairs)) check(r >= min, `contrast ${side}: ${pair} ${r.toFixed(2)} (≥ ${min})`);
+    }
+    check(contrast.bad.length === 0, `${tag} ${contrast.n} text elements meet contrast${contrast.bad.length ? ": " + contrast.bad.join("; ") : ""}`);
+
+    /* JS weight (home budget: < 150 KB gzipped) */
+    if (width === 1440 && route === "/") {
+      const kb = await page.evaluate(() =>
+        performance
+          .getEntriesByType("resource")
+          .filter((e) => e.initiatorType === "script" || e.name.endsWith(".js"))
+          .reduce((s, e) => s + (e.encodedBodySize || e.transferSize || 0), 0) / 1024,
+      );
+      check(kb < 150, `home JS transferred ${kb.toFixed(1)} KB (budget 150 KB, compressed, includes lazy GSAP + Lenis)`);
+    }
+
+    if (SHOTS) {
+      await page.screenshot({ path: path.join(SHOTS, `${route === "/" ? "home" : route.slice(1).replace(/\//g, "-")}-${width}.png`) });
+      await page.screenshot({ path: path.join(SHOTS, `${route === "/" ? "home" : route.slice(1).replace(/\//g, "-")}-${width}-full.png`), fullPage: true });
+    }
+    await ctx.close();
+  }
+}
+
+/* Reduced motion: the trace shows already lit, no progress line */
+{
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
+  const page = await ctx.newPage();
+  await page.goto(URL + "/", { waitUntil: "load" });
+  await page.waitForTimeout(1500);
+  await page.waitForTimeout(500);
+  const r = await page.evaluate(() => ({
+    nodes: [...document.querySelectorAll("svg.trace [data-node]")].map((g) => g.hasAttribute("data-lit")),
+    eyebrows: [...document.querySelectorAll("[data-trace-eyebrow]")].map((e) => e.hasAttribute("data-lit")),
+    lit: getComputedStyle(document.querySelector("svg.trace .trace-lit")).strokeDasharray,
+    reveals: [...document.querySelectorAll("[data-reveal]")].every((e) => getComputedStyle(e).opacity === "1"),
+    lenis: document.documentElement.classList.contains("lenis"),
+  }));
+  check(r.nodes.length > 0 && r.nodes.every(Boolean) && r.eyebrows.every(Boolean) && r.lit === "none", `reduced motion: trace and every node shown lit`);
+  check(r.reveals, `reduced motion: all content visible without reveals`);
+  check(!r.lenis, `reduced motion: no smooth scroll`);
+  await ctx.close();
+}
+
+/* Lights switch persists; keyboard focus ring */
+{
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  await page.goto(URL + "/", { waitUntil: "load" });
+  await page.waitForTimeout(1500);
+  await page.keyboard.press("Tab");
+  await page.waitForTimeout(400);
+  const skip = await page.evaluate(() => {
+    const a = document.activeElement;
+    const cs = getComputedStyle(a);
+    const r = a.getBoundingClientRect();
+    return { text: a.textContent.trim(), outline: `${cs.outlineWidth} ${cs.outlineStyle}`, offset: cs.outlineOffset, top: r.top };
+  });
+  check(skip.text === "Skip to content" && skip.top >= 0, `keyboard: first Tab reveals "Skip to content"`);
+  check(skip.outline === "2px solid" && skip.offset === "3px", `keyboard: focus ring 2px solid, 3px offset (${skip.outline}, ${skip.offset})`);
+  const sw = page.locator('button[role="switch"]');
+  await sw.scrollIntoViewIfNeeded();
+  await sw.click();
+  await page.reload({ waitUntil: "load" });
+  await page.waitForTimeout(500);
+  const off = await page.evaluate(() => ({ attr: document.documentElement.dataset.lights, checked: document.querySelector('button[role="switch"]').getAttribute("aria-checked") }));
+  check(off.attr === "off" && off.checked === "false", `lights switch: off is remembered across reloads`);
+  await page.evaluate(() => localStorage.removeItem("mc:lights"));
+  await ctx.close();
+}
+
+await browser.close();
+console.log(notes.join("\n"));
+if (fails.length) {
+  console.log("\n" + fails.join("\n"));
+  console.log(`\n${fails.length} check(s) failed.`);
+  process.exit(1);
+}
+console.log(`\nAll ${notes.filter((n) => n.startsWith("ok")).length} checks passed.`);

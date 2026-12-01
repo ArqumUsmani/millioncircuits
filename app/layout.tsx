@@ -1,0 +1,54 @@
+import type { Metadata, Viewport } from "next";
+import { Geist_Mono, Inter, Montserrat } from "next/font/google";
+import { Footer } from "@/components/Footer";
+import { NavBar } from "@/components/NavBar";
+import { SmoothScroll } from "@/components/SmoothScroll";
+import { Trace } from "@/components/Trace";
+import { site } from "@/data/site";
+import "./globals.css";
+
+// Brand-layer fonts. Variable fonts: one file each covers every weight.
+const montserrat = Montserrat({ subsets: ["latin"], variable: "--font-montserrat", display: "swap" });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
+
+export const metadata: Metadata = {
+  title: { default: `${site.name}: ${site.role}`, template: `%s · ${site.name}` },
+  description: "Networking, servers, components and optics, new and certified refurbished. Blind dropshipping under your brand.",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#061a33",
+  colorScheme: "light dark",
+};
+
+// Before paint: mark JS as running (reveals may hide content only then), and apply the
+// board-lights choice so the lights never flash on for visitors who switched them off.
+const lightsScript = `document.documentElement.classList.add("js");try{document.documentElement.dataset.lights=localStorage.getItem("mc:lights")==="false"?"off":"on"}catch(e){}`;
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" className={`${montserrat.variable} ${inter.variable} ${geistMono.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: lightsScript }} />
+      </head>
+      <body>
+        <a
+          href="#main"
+          className="pill-12 fixed left-4 top-4 z-[70] inline-flex -translate-y-24 items-center bg-signal font-mono text-mono-label uppercase text-on-signal transition-transform duration-300 focus:translate-y-0"
+        >
+          Skip to content
+        </a>
+        <NavBar />
+        <div id="board" className="relative">
+          <main id="main" tabIndex={-1} className="outline-none">
+            {children}
+          </main>
+          <Trace />
+        </div>
+        <Footer />
+        <SmoothScroll />
+      </body>
+    </html>
+  );
+}
