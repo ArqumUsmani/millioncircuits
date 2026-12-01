@@ -104,7 +104,7 @@ for (const route of PATHS) {
       return {
         navLinks: q('nav[aria-label="Main"] ul a').map(h),
         tags: q(".pill-8").map(h),
-        status: q(".pill-6").map(h),
+        status: q(".pill-6:not(.cursor *)").map(h),
         chips: q(".pill-10").map(h),
         btn48: q("main .pill-12, header .pill-12").map(h),
         btn56: q("main .pill-14:not([class*='md:pill-16'])").map(h),
@@ -148,7 +148,9 @@ for (const route of PATHS) {
         const base = svg.querySelector("path.trace-base");
         if (!base) return null;
         const spine = base.getAttribute("d");
-        const sx = parseFloat(/^M([\d.]+)/.exec(spine)[1]);
+        // The gutter: the spine's last point (it may start at the hero mark's pad).
+        const pts = [...spine.matchAll(/([\d.]+) ([\d.]+)/g)];
+        const sx = parseFloat(pts[pts.length - 1][1]);
         const sr = svg.getBoundingClientRect();
         return {
           sx,
@@ -160,10 +162,77 @@ for (const route of PATHS) {
         };
       });
       check(!!trace && trace.nodes.length > 0, `${tag} trace drawn with ${trace?.nodes.length ?? 0} nodes`);
+      if (width >= 1024) {
+        const o = await page.evaluate(() => {
+          const d = document.querySelector("svg.trace path.trace-base").getAttribute("d");
+          const m = /^M([\d.]+) ([\d.]+)/.exec(d);
+          const pad = document.querySelector("[data-trace-origin]").getBoundingClientRect();
+          const svg = document.querySelector("svg.trace").getBoundingClientRect();
+          return { x: +m[1] + svg.left, y: +m[2] + svg.top, px: pad.left, py: pad.top };
+        });
+        check(near(o.x, o.px, 1) && near(o.y, o.py, 1), `${tag} the page trace leaves from the M mark's pad (${o.x.toFixed(1)},${o.y.toFixed(1)})`);
+      }
       if (trace) {
         check(trace.nodes.every((n) => n.cx === trace.sx), `${tag} spine runs through every node centre (x ${trace.sx})`);
         check(trace.nodes.every((n) => near(n.cy, n.textCy, 1)), `${tag} nodes level with their "(NN)" line (${trace.nodes.map((n) => (n.cy - n.textCy).toFixed(1)).join(", ")})`);
       }
+    }
+
+    /* Hero: fits one screen; the name fills the content width */
+    const hero = await page.evaluate(() => {
+      const h = document.querySelector("[data-hero]");
+      if (!h) return null;
+      const shell = h.querySelector(".hero-shell").getBoundingClientRect();
+      const words = [...h.querySelectorAll("h1 .boot-rise")].map((w) => w.getBoundingClientRect());
+      const range = document.createRange();
+      const ink = [...h.querySelectorAll("h1 .boot-rise")].map((w) => {
+        range.selectNodeContents(w);
+        return range.getBoundingClientRect();
+      });
+      const actions = h.querySelector(".boot-rise.flex").getBoundingClientRect();
+      return {
+        hH: h.getBoundingClientRect().height,
+        vh: window.innerHeight,
+        left: shell.left,
+        right: shell.right,
+        w: shell.width,
+        first: ink[0],
+        last: ink[ink.length - 1],
+        stacked: words[0].top !== words[1].top,
+        actionsBottom: actions.bottom,
+        fs: parseFloat(getComputedStyle(h.querySelector("h1")).fontSize),
+        // The stacked layout's height bound (globals.css): min(23vh, (100svh − 25rem) / 3.2).
+        hBound: Math.min(window.innerHeight * 0.23, (window.innerHeight - 400) / 3.2),
+      };
+    });
+    if (hero) {
+      check(near(hero.hH, hero.vh, 1) && hero.actionsBottom <= hero.vh, `${tag} hero fits one screen (${hero.hH}px of ${hero.vh}, actions end at ${hero.actionsBottom.toFixed(0)})`);
+      if (hero.stacked)
+        check(
+          hero.last.right <= hero.right + 1 && (hero.last.width >= hero.w * 0.9 || near(hero.fs, hero.hBound, 1)),
+          `${tag} stacked name: "Circuits" fills the width, or the screen height bounds it (${hero.last.width.toFixed(0)} of ${hero.w.toFixed(0)}px at ${hero.fs.toFixed(0)}px, height bound ${hero.hBound.toFixed(0)})`,
+        );
+      else
+        check(hero.first.left >= hero.left - 1 && hero.last.right <= hero.right + 1 && hero.last.right >= hero.right - hero.fs * 0.25, `${tag} one-row name fills the width (${hero.first.left.toFixed(0)}–${hero.last.right.toFixed(0)} in ${hero.left.toFixed(0)}–${hero.right.toFixed(0)} at ${hero.fs.toFixed(0)}px)`);
+    }
+
+    /* Timeline: spine through the dot centres; each dot level with its first line */
+    const tl = await page.evaluate(() => {
+      const ol = document.querySelector("ol:has([data-dot])");
+      if (!ol) return null;
+      const sp = ol.querySelector("[data-spine]").getBoundingClientRect();
+      return {
+        spineX: sp.left + sp.width / 2,
+        dots: [...ol.querySelectorAll("[data-dot]")].map((d) => {
+          const r = d.getBoundingClientRect();
+          const line = d.parentElement.querySelector("p").getBoundingClientRect();
+          return { cx: r.left + r.width / 2, cy: r.top + r.height / 2, lineCy: line.top + 8, size: r.width };
+        }),
+      };
+    });
+    if (tl) {
+      check(tl.dots.every((d) => near(d.cx, tl.spineX) && d.size === 16), `${tag} timeline spine through ${tl.dots.length} dot centres (x ${tl.spineX})`);
+      check(tl.dots.every((d) => near(d.cy, d.lineCy)), `${tag} timeline dots level with their first line`);
     }
 
     /* Menu → Close on the same pixel */
@@ -261,15 +330,21 @@ for (const route of PATHS) {
     }
     check(contrast.bad.length === 0, `${tag} ${contrast.n} text elements meet contrast${contrast.bad.length ? ": " + contrast.bad.join("; ") : ""}`);
 
-    /* JS weight (home budget: < 150 KB gzipped) */
+    /* JS weight. Budget agreed in phase 2: what loads up front (the HTML's own
+       scripts) < 150 KB compressed; the lazy animation chunks after it (GSAP,
+       DrawSVG, Lenis) are tracked separately against ~60 KB. */
     if (width === 1440 && route === "/") {
-      const kb = await page.evaluate(() =>
-        performance
-          .getEntriesByType("resource")
-          .filter((e) => e.initiatorType === "script" || e.name.endsWith(".js"))
-          .reduce((s, e) => s + (e.encodedBodySize || e.transferSize || 0), 0) / 1024,
-      );
-      check(kb < 150, `home JS transferred ${kb.toFixed(1)} KB (budget 150 KB, compressed, includes lazy GSAP + Lenis)`);
+      const js = await page.evaluate(() => {
+        const initial = new Set([...document.querySelectorAll("script[src]")].map((s) => new URL(s.src, location.href).href));
+        const out = { initial: 0, lazy: 0 };
+        for (const e of performance.getEntriesByType("resource")) {
+          if (!/\.js(\?|$)/.test(e.name)) continue;
+          out[initial.has(e.name) ? "initial" : "lazy"] += (e.encodedBodySize || e.transferSize || 0) / 1024;
+        }
+        return out;
+      });
+      check(js.initial < 150, `home JS up front ${js.initial.toFixed(1)} KB (budget 150 KB compressed)`);
+      check(js.lazy < 60, `home JS after hydration ${js.lazy.toFixed(1)} KB (GSAP, DrawSVG, Lenis; allowance ~60 KB)`);
     }
 
     if (SHOTS) {
@@ -278,6 +353,47 @@ for (const route of PATHS) {
     }
     await ctx.close();
   }
+}
+
+/* Boot: once per session; hands over to the PNG; LCP text visible by ~1s */
+{
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  await page.goto(URL + "/", { waitUntil: "commit" });
+  const t0 = Date.now();
+  await page.waitForSelector("h1");
+  await page.waitForTimeout(Math.max(0, 450 - (Date.now() - t0)));
+  const early = await page.evaluate(() => ({
+    boot: document.documentElement.classList.contains("boot"),
+    overlay: +getComputedStyle(document.querySelector(".mark-trace")).opacity,
+    name: +getComputedStyle(document.querySelector("h1 .boot-rise")).opacity,
+  }));
+  check(early.boot && early.overlay > 0.5 && early.name < 0.05, `boot: at ~0.45s traces are drawing and the name has not risen yet`);
+  await page.waitForTimeout(2200);
+  const late = await page.evaluate(() => ({
+    boot: document.documentElement.classList.contains("boot"),
+    overlay: +getComputedStyle(document.querySelector(".mark-trace")).opacity,
+    png: +getComputedStyle(document.querySelector(".mark-png")).opacity,
+    name: [...document.querySelectorAll("[data-hero] .boot-rise")].every((e) => +getComputedStyle(e).opacity === 1),
+    lit: document.querySelector("svg.trace .trace-lit")?.style.strokeDasharray ?? "",
+  }));
+  check(!late.boot && late.overlay === 0 && late.png === 1 && late.name, `boot: done by ~2.6s, the PNG carries the mark, everything visible`);
+  check(/[1-9]/.test(late.lit), `boot: the current has run out of the mark into the page trace (${late.lit})`);
+  await page.reload({ waitUntil: "load" });
+  const again = await page.evaluate(() => document.documentElement.classList.contains("boot"));
+  check(!again, `boot: runs once per session (not again on reload)`);
+  // Cursor: a solder point that becomes a label over a card.
+  const card = page.locator("[data-cursor]").first();
+  await card.scrollIntoViewIfNeeded();
+  const box = await card.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 3, { steps: 4 });
+  await page.waitForTimeout(400);
+  const cur = await page.evaluate(() => {
+    const c = document.querySelector(".cursor");
+    return c ? { label: c.hasAttribute("data-label"), text: c.querySelector(".cursor-label").textContent } : null;
+  });
+  check(!!cur && cur.label && cur.text === "View", `cursor: becomes "View" over a category card`);
+  await ctx.close();
 }
 
 /* Reduced motion: the trace shows already lit, no progress line */
@@ -293,7 +409,10 @@ for (const route of PATHS) {
     lit: getComputedStyle(document.querySelector("svg.trace .trace-lit")).strokeDasharray,
     reveals: [...document.querySelectorAll("[data-reveal]")].every((e) => getComputedStyle(e).opacity === "1"),
     lenis: document.documentElement.classList.contains("lenis"),
+    boot: document.documentElement.classList.contains("boot"),
+    cursor: !!document.querySelector(".cursor"),
   }));
+  check(!r.boot && !r.cursor, `reduced motion: no boot sequence, no custom cursor`);
   check(r.nodes.length > 0 && r.nodes.every(Boolean) && r.eyebrows.every(Boolean) && r.lit === "none", `reduced motion: trace and every node shown lit`);
   check(r.reveals, `reduced motion: all content visible without reveals`);
   check(!r.lenis, `reduced motion: no smooth scroll`);

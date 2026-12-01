@@ -350,3 +350,136 @@ html.lenis, html.lenis body { height: auto; }
 /* Reveals start hidden only when JS runs (html.js is set before paint). */
 .js [data-reveal] { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .js [data-reveal] { opacity: 1; } }
+
+/* ═══════════════ Phase 2: home ═══════════════ */
+
+/* Media frames: a faint dot grid on fog (system a-media__art). */
+@utility dot-grid {
+  background:
+    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--ink) 9%, transparent) 1px, transparent 0) 0 0 / 24px 24px,
+    var(--fog);
+}
+
+/* ───── Hero: the sandwich (name, figure, role) ─────
+   The name fills the content width. display-2xl's own bounds stay (3.75rem
+   floor, 23vh so the hero fits one screen, 15rem ceiling); its 19vw term is
+   the width fit for the name it was tuned on, so here the width fit is
+   measured from this name instead, in container units of the content box:
+   one row "Million [M] Circuits" is 8.7em, the stacked layout is "Circuits"
+   at 3.7em. Stacked, the name is three rows (≈ 3.2em tall), so it also
+   leaves 25rem of the screen for the padding, role and actions. */
+.hero-shell { container-type: inline-size; }
+.hero-name {
+  font-size: clamp(3.75rem, min(100cqi / 3.7, 23vh, (100svh - 25rem) / 3.2), 15rem);
+  line-height: var(--text-display-2xl--line-height);
+  letter-spacing: var(--text-display-2xl--letter-spacing);
+  font-weight: var(--text-display-2xl--font-weight);
+}
+.hero-figure { width: 2em; }
+@media (min-width: 1024px) and (orientation: landscape) {
+  .hero-name { font-size: clamp(3.75rem, min(100cqi / 8.7, 23vh), 15rem); }
+  .hero-figure { width: 1.56em; }
+}
+
+/* Float over a fixed contact shadow (the shadow stays on the floor). */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-0.05em); }
+}
+@keyframes floor {
+  0%, 100% { transform: scaleX(1); opacity: 0.9; }
+  50% { transform: scaleX(0.86); opacity: 0.6; }
+}
+.mark-float { animation: float 6s ease-in-out infinite; }
+.contact-shadow {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: -0.12em;
+  height: 0.12em;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.55), transparent);
+  filter: blur(2px);
+  animation: floor 6s ease-in-out infinite;
+}
+.mark-trace { opacity: 0; pointer-events: none; }
+.mark-trace .t { fill: none; stroke: var(--art-glow); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 3px var(--art-circuit)); }
+.mark-trace .n { fill: var(--art-glow); }
+.mark-trace .n-ring { fill: none; stroke: var(--art-glow); stroke-width: 1.5; }
+.mark-trace .halo { fill: var(--signal-soft); }
+.mark-trace .arrow { fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; filter: drop-shadow(0 0 6px var(--art-glow)); }
+.mark-trace .arrow-head { fill: var(--art-glow); filter: drop-shadow(0 0 6px var(--art-glow)); }
+
+/* ───── The board boots (≈1.6s, once per session; html.boot is set before paint) ─────
+   0.10–0.90s  traces draw from the bottom pins upward
+   0.25–0.75s  nodes light one by one with a signal-soft glow
+   0.75–1.05s  the arrow shoots up and right
+   0.95–1.40s  the mark powers up; the overlay hands over to the PNG
+   1.05s       the current exits down the page trace (components/Trace.tsx)
+   1.00–1.78s  name, role and actions rise 16px and fade, 60ms apart */
+@keyframes boot-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes boot-on { from { opacity: 0; } to { opacity: 1; } }
+@keyframes boot-power {
+  from { opacity: 0.22; filter: saturate(0.3) brightness(0.55); }
+  to { opacity: 1; filter: none; }
+}
+@keyframes boot-overlay { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes boot-shoot {
+  from { opacity: 0; transform: translate(-12px, 12px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes boot-rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+.boot .mark-png { animation: boot-power 450ms var(--ease-signature) 950ms both; }
+.boot .mark-trace { animation: boot-overlay 1400ms linear both; }
+.boot .mark-trace .t,
+.boot .mark-trace .arrow {
+  stroke-dasharray: 1;
+  animation: boot-draw 450ms var(--ease-signature) both;
+  animation-delay: calc(100ms + var(--t) * 400ms);
+}
+.boot .mark-trace .arrow { animation-duration: 300ms; animation-delay: 750ms; }
+.boot .mark-trace .node { animation: boot-on 150ms var(--ease-signature) both; animation-delay: calc(250ms + var(--t) * 500ms); }
+.boot .mark-trace .arrow-head { transform-box: fill-box; animation: boot-shoot 300ms var(--ease-signature) 950ms both; }
+.boot .boot-rise { animation: boot-rise 600ms var(--ease-signature) both; animation-delay: calc(1000ms + var(--i, 0) * 60ms); }
+.boot .hero-figure .mark-tilt { pointer-events: none; }
+
+/* ───── Hero field (canvas): off with the board lights ───── */
+[data-lights="off"] .hero-field { display: none; }
+
+/* ───── Cursor: a signal solder point that becomes a label (fine pointers) ───── */
+html.has-cursor,
+html.has-cursor * { cursor: none !important; }
+html.has-cursor :is(input, textarea, select, [contenteditable="true"]) { cursor: auto !important; }
+.cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 80;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  transition: opacity 150ms var(--ease-signature);
+  will-change: transform;
+}
+.cursor-dot,
+.cursor-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: -50% -50%;
+  transition: opacity 150ms var(--ease-signature), scale 300ms var(--ease-signature);
+}
+.cursor-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--signal);
+  box-shadow: 0 0 0 3px var(--signal-soft);
+}
+.cursor-label { opacity: 0; scale: 0.6; }
+.cursor[data-label] .cursor-dot { opacity: 0; scale: 0.5; }
+.cursor[data-label] .cursor-label { opacity: 1; scale: 1; }
+.cursor[data-hidden] { opacity: 0; }

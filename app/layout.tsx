@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Inter, Montserrat } from "next/font/google";
+import { Cursor } from "@/components/Cursor";
 import { Footer } from "@/components/Footer";
 import { NavBar } from "@/components/NavBar";
 import { SmoothScroll } from "@/components/SmoothScroll";
@@ -22,15 +23,16 @@ export const viewport: Viewport = {
   colorScheme: "light dark",
 };
 
-// Before paint: mark JS as running (reveals may hide content only then), and apply the
-// board-lights choice so the lights never flash on for visitors who switched them off.
-const lightsScript = `document.documentElement.classList.add("js");try{document.documentElement.dataset.lights=localStorage.getItem("mc:lights")==="false"?"off":"on"}catch(e){}`;
+// Before paint: mark JS as running (reveals may hide content only then), apply the
+// board-lights choice so the lights never flash on for visitors who switched them off,
+// and boot the board once per session (not under reduced motion).
+const bootScript = `(function(d){d.classList.add("js");try{d.dataset.lights=localStorage.getItem("mc:lights")==="false"?"off":"on";if(!sessionStorage.getItem("mc:booted")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){d.classList.add("boot");sessionStorage.setItem("mc:booted","1")}}catch(e){}})(document.documentElement)`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${montserrat.variable} ${inter.variable} ${geistMono.variable}`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: lightsScript }} />
+        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
       </head>
       <body>
         <a
@@ -48,6 +50,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </div>
         <Footer />
         <SmoothScroll />
+        <Cursor />
       </body>
     </html>
   );

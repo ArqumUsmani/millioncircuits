@@ -21,10 +21,30 @@ import { useLights } from "@/lib/store";
 */
 
 type Node = { y: number; x2: number; soft: string; el: HTMLElement };
-type Geo = { w: number; h: number; gx: number; y0: number; y1: number; nodes: Node[] };
+type Pt = [number, number];
+/** pts: the spine as a polyline whose y never decreases, so a scroll position maps to one length. */
+type Geo = { w: number; h: number; gx: number; pts: Pt[]; total: number; nodes: Node[] };
 
 const PULSE = 96; // px of glowing current behind the head
 const NODE_GAP = 8; // branch stops 8px before the "(NN)" index
+const BEND = 16; // 45° chamfer at every corner, like a PCB trace
+const BOOT_EXIT_MS = 1050; // the hero boot hands the current to the page here (globals.css)
+
+const segLen = (a: Pt, b: Pt) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+
+/** Length of spine above the head's y. */
+function lengthAt(pts: Pt[], head: number) {
+  let l = 0;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [p, q] = [pts[i], pts[i + 1]];
+    if (head >= q[1]) l += segLen(p, q);
+    else {
+      if (head > p[1] && q[1] > p[1]) l += (segLen(p, q) * (head - p[1])) / (q[1] - p[1]);
+      break;
+    }
+  }
+  return l;
+}
 
 function scrollProgress() {
   const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
@@ -67,6 +87,30 @@ export function Trace() {
       const gx = Math.round(offsetWithin(shell, board).x + pad / 2) + 0.5;
       const hero = board.querySelector<HTMLElement>("[data-hero]");
       const y0 = hero ? offsetWithin(hero, board).y + hero.offsetHeight : 0;
+      const y1 = board.offsetHeight;
+      // With a hero on a landscape desktop, the current leaves the M mark's pad, runs
+      // down to the hero's bottom padding, then along to the gutter (45° bends).
+      let pts: Pt[] = [
+        [gx, y0],
+        [gx, y1],
+      ];
+      const origin = board.querySelector<HTMLElement>("[data-trace-origin]");
+      if (hero && origin && window.matchMedia("(min-width: 1024px) and (orientation: landscape)").matches) {
+        const o = offsetWithin(origin, board);
+        const ox = Math.round(o.x) + 0.5;
+        const oy = Math.round(o.y);
+        const ey = y0 - 40;
+        if (ox - BEND > gx + BEND && ey - BEND > oy)
+          pts = [
+            [ox, oy],
+            [ox, ey - BEND],
+            [ox - BEND, ey],
+            [gx + BEND, ey],
+            [gx, ey + BEND],
+            [gx, y1],
+          ];
+      }
+      const total = pts.slice(1).reduce((l, q, i) => l + segLen(pts[i], q), 0);
       const nodes: Node[] = [];
       for (const el of board.querySelectorAll<HTMLElement>("[data-trace-node]")) {
         const o = offsetWithin(el, board);
@@ -77,7 +121,7 @@ export function Trace() {
           soft: getComputedStyle(el).getPropertyValue("--signal-soft").trim() || "transparent",
         });
       }
-      setGeo({ w: board.offsetWidth, h: board.offsetHeight, gx, y0, y1: board.offsetHeight, nodes });
+      setGeo({ w: board.offsetWidth, h: y1, gx, pts, total, nodes });
     };
     const schedule = () => {
       if (!raf) raf = requestAnimationFrame(measure);
@@ -113,7 +157,6 @@ export function Trace() {
     let raf = 0;
     let idle: ReturnType<typeof setTimeout> | undefined;
     let tools: Awaited<ReturnType<typeof loadGsap>> | null = null;
-    const len = Math.max(1, geo.y1 - geo.y0);
     const groups = Array.from(svgRef.current!.querySelectorAll<SVGGElement>("[data-node]"));
 
     const update = (moving: boolean) => {
@@ -122,7 +165,7 @@ export function Trace() {
       // The head sits at 62% of the viewport, sliding to the bottom edge as the page ends,
       // so the whole trace is lit when the visitor reaches the end.
       const head = window.innerHeight * (0.62 + 0.38 * p) - board.getBoundingClientRect().top;
-      const f = Math.min(1, Math.max(0, (head - geo.y0) / len));
+      const l = lengthAt(geo.pts, head);
       geo.nodes.forEach((n, i) => {
         const on = head >= n.y;
         groups[i]?.toggleAttribute("data-lit", on);
@@ -130,9 +173,10 @@ export function Trace() {
       });
       if (!tools) return;
       const { gsap } = tools;
-      gsap.set(litRef.current, { drawSVG: `0 ${f * len}` });
-      gsap.set(pulseRef.current, { drawSVG: `${Math.max(0, f * len - PULSE)} ${f * len}` });
-      if (moving && f > 0 && f < 1) {
+      if (!exited) return exit(l);
+      gsap.set(litRef.current, { drawSVG: `0 ${l}` });
+      gsap.set(pulseRef.current, { drawSVG: `${Math.max(0, l - PULSE)} ${l}` });
+      if (moving && l > 0 && l < geo.total) {
         gsap.to(pulseRef.current, { opacity: 1, duration: 0.15, ease: "power2.out", overwrite: "auto" });
         clearTimeout(idle);
         idle = setTimeout(() => gsap.to(pulseRef.current, { opacity: 0, duration: 0.3, ease: "power2.in" }), 600);
@@ -140,6 +184,47 @@ export function Trace() {
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(() => update(true));
+    };
+
+    // Boot: the page trace stays dark until the hero's sequence hands the current over,
+    // then it runs from the M mark's pad down to the head in one pulse.
+    let exited = true;
+    let running = false;
+    let gate: ReturnType<typeof setTimeout> | undefined;
+    const now = () => Number(document.timeline.currentTime ?? performance.now());
+    let exitAt = 0;
+    if (document.documentElement.classList.contains("boot") && board.querySelector("[data-hero]")) {
+      const anim = document.querySelector(".boot-rise")?.getAnimations?.()[0];
+      exitAt = Number(anim?.startTime ?? now()) + BOOT_EXIT_MS;
+      exited = false;
+    }
+    const exit = (l: number) => {
+      const wait = exitAt - now();
+      if (wait > 0) {
+        clearTimeout(gate);
+        gate = setTimeout(() => update(false), wait);
+        return;
+      }
+      if (running || exited || !tools) return;
+      running = true;
+      const { gsap } = tools;
+      const run = { l: 0 };
+      gsap.set(pulseRef.current, { opacity: 1 });
+      gsap.to(run, {
+        l,
+        duration: 0.5,
+        ease: "expo.out",
+        onUpdate: () => {
+          gsap.set(litRef.current, { drawSVG: `0 ${run.l}` });
+          gsap.set(pulseRef.current, { drawSVG: `${Math.max(0, run.l - PULSE)} ${run.l}` });
+        },
+        onComplete: () => {
+          exited = true;
+          running = false;
+          gsap.to(pulseRef.current, { opacity: 0, duration: 0.3, ease: "power2.in", delay: 0.3 });
+          update(false);
+        },
+      });
     };
 
     update(false);
@@ -155,6 +240,7 @@ export function Trace() {
       cancelled = true;
       cancelAnimationFrame(raf);
       clearTimeout(idle);
+      clearTimeout(gate);
       window.removeEventListener("scroll", onScroll);
     };
   }, [geo, isStatic]);
@@ -180,7 +266,7 @@ export function Trace() {
     };
   }, [reduced, pathname]);
 
-  const spine = geo ? `M${geo.gx} ${geo.y0}V${geo.y1}` : "";
+  const spine = geo ? "M" + geo.pts.map(([x, y]) => `${x} ${y}`).join("L") : "";
   const fullyLit = reduced && lights;
 
   return (
@@ -197,8 +283,8 @@ export function Trace() {
         {geo && (
           <>
             <path d={spine} className="trace-base" />
-            <path ref={litRef} d={spine} className="trace-lit" style={fullyLit ? undefined : { strokeDasharray: `0 ${geo.y1}` }} />
-            {!isStatic && <path ref={pulseRef} d={spine} className="trace-pulse" style={{ opacity: 0, strokeDasharray: `0 ${geo.y1}` }} />}
+            <path ref={litRef} d={spine} className="trace-lit" style={fullyLit ? undefined : { strokeDasharray: `0 ${geo.total}` }} />
+            {!isStatic && <path ref={pulseRef} d={spine} className="trace-pulse" style={{ opacity: 0, strokeDasharray: `0 ${geo.total}` }} />}
             {geo.nodes.map((n, i) => {
               const branch = `M${geo.gx} ${n.y}H${n.x2}`;
               return (

@@ -11,6 +11,8 @@ type Props = {
   lead?: ReactNode;
   id?: string;
   as?: "h1" | "h2";
+  /** "xl" for a closing statement (display-xl). */
+  size?: "l" | "xl";
   className?: string;
 };
 
@@ -20,7 +22,7 @@ type Props = {
  * the right four columns. The "(NN)" index is the page trace's node: the
  * current branches in here and lights the hairline.
  */
-export function SectionHeading({ index, label, children, lead, id, as: H = "h2", className }: Props) {
+export function SectionHeading({ index, label, children, lead, id, as: H = "h2", size = "l", className }: Props) {
   return (
     <div className={cn("grid gap-x-8 lg:grid-cols-12 lg:items-end", className)}>
       <div className="lg:col-span-8">
@@ -34,7 +36,13 @@ export function SectionHeading({ index, label, children, lead, id, as: H = "h2",
           </p>
         </Reveal>
         <Reveal index={1}>
-          <H id={id} className="max-w-heading text-balance font-display text-display-l [&_em]:not-italic [&_em]:text-signal">
+          <H
+            id={id}
+            className={cn(
+              "max-w-heading text-balance font-display [&_em]:not-italic [&_em]:text-signal",
+              size === "xl" ? "text-display-xl" : "text-display-l",
+            )}
+          >
             {children}
           </H>
         </Reveal>
