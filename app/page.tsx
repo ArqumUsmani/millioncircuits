@@ -1,7 +1,7 @@
 import { Button } from "@/components/Button";
 import { Card } from "@/components/Card";
 import { Hero } from "@/components/hero/Hero";
-import { CategoryArt } from "@/components/home/CategoryArt";
+import { CategoryArt } from "@/components/art/HardwareArt";
 import { Reveal } from "@/components/Reveal";
 import { Section } from "@/components/Section";
 import { SectionHeading } from "@/components/SectionHeading";
@@ -47,7 +47,7 @@ export default function Home() {
         <ul className="mt-14 grid gap-x-4 gap-y-12 md:mt-16 md:grid-cols-2 lg:grid-cols-3 lg:gap-x-8">
           {categories.map((c, i) => (
             <Reveal as="li" key={c.id} index={i % 3}>
-              <WorkCard href={`/products?category=${c.id}`} art={<CategoryArt id={c.id} />} badge={c.badge} title={c.title} meta={c.meta} />
+              <WorkCard href={c.href} art={<CategoryArt id={c.id} />} badge={c.badge} title={c.title} meta={c.meta} />
             </Reveal>
           ))}
         </ul>

@@ -40,7 +40,7 @@ export function Footer() {
                 </li>
               ))}
               <li>
-                <Link href="/contact" className={link}>
+                <Link href="/contact" prefetch={false} className={link}>
                   Get a quote
                 </Link>
               </li>

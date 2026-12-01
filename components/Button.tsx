@@ -53,8 +53,10 @@ export function Button(props: AsLink | AsButton) {
           {inner}
         </a>
       );
+    // The quote form carries the form libraries (~45 KB): it loads on click,
+    // not as a background prefetch from every page that links to it.
     return (
-      <Link href={href} className={cls} {...a}>
+      <Link href={href} className={cls} prefetch={href.startsWith("/contact") ? false : undefined} {...a}>
         {inner}
       </Link>
     );

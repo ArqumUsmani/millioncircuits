@@ -62,7 +62,7 @@ export function NavBar() {
 
   /* The primary appears only once the hero has scrolled away (one primary per view). */
   useEffect(() => {
-    const hero = document.querySelector("[data-hero]");
+    const hero = document.querySelector("[data-hero], [data-page-hero]");
     if (!hero) {
       setHeroVisible(false);
       return;
@@ -117,7 +117,8 @@ export function NavBar() {
   }, [pathname]);
 
   const side: Board = open ? "light" : board;
-  const showQuote = !heroVisible;
+  // The contact page is the quote form: its submit is the primary there.
+  const showQuote = !heroVisible && pathname !== "/contact";
   const quoteLabel = count > 0 ? `Get a quote, ${count} item${count === 1 ? "" : "s"} in your list` : "Get a quote";
 
   return (
@@ -175,6 +176,7 @@ export function NavBar() {
           <div className="flex items-center justify-self-end">
             <Link
               href="/contact"
+              prefetch={false}
               aria-label={quoteLabel}
               tabIndex={showQuote ? undefined : -1}
               aria-hidden={showQuote ? undefined : true}
@@ -237,7 +239,7 @@ export function NavBar() {
             ))}
           </ul>
           <div className="menu-item mt-12" style={{ animationDelay: `${site.nav.length * 60}ms` }}>
-            <Link href="/contact" aria-label={quoteLabel} className={buttonClass("primary", "lg")}>
+            <Link href="/contact" prefetch={false} aria-label={quoteLabel} className={buttonClass("primary", "lg")}>
               <span>
                 Get a quote{count > 0 && <span className="tabular-nums"> ({count})</span>}
               </span>

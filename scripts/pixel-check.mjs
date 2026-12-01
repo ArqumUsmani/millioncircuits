@@ -26,7 +26,7 @@ const arg = (k, d) => {
 };
 const URL = arg("--url", "http://localhost:3100");
 const SHOTS = arg("--shots", null);
-const PATHS = (arg("--paths", "/") || "/").split(",");
+const PATHS = (arg("--paths", "/,/products,/dropshipping,/services,/about,/contact,/legal/warranty") || "/").split(",");
 const WIDTHS = [1440, 768, 390];
 const TOL = 0.5;
 
@@ -76,24 +76,25 @@ for (const route of PATHS) {
       const bar = document.querySelector('nav[aria-label="Main"]').getBoundingClientRect();
       const disc = document.querySelector('nav[aria-label="Main"] a > span[aria-hidden]').getBoundingClientRect();
       const ends = [...document.querySelectorAll('nav[aria-label="Main"] > div:last-child > *')]
-        .map((e) => ({ r: e.getBoundingClientRect(), vis: getComputedStyle(e).display !== "none" }))
+        .map((e) => ({ r: e.getBoundingClientRect(), vis: getComputedStyle(e).display !== "none" && getComputedStyle(e).visibility !== "hidden" }))
         .filter((e) => e.vis)
         .map((e) => e.r);
-      const end = ends[ends.length - 1];
+      const end = ends[ends.length - 1] ?? null;
       return {
         h: bar.height,
         discD: disc.height,
         discCx: disc.left + disc.width / 2 - bar.left,
         discCy: disc.top + disc.height / 2 - bar.top,
-        endH: end.height,
-        endTop: end.top - bar.top,
-        endBottom: bar.bottom - end.bottom,
-        endRight: bar.right - end.right,
+        endH: end?.height,
+        endTop: end && end.top - bar.top,
+        endBottom: end && bar.bottom - end.bottom,
+        endRight: end && bar.right - end.right,
       };
     });
     check(near(nav.h, 66), `${tag} nav bar 66px (got ${nav.h})`);
     check(nav.discD === 32 && near(nav.discCx, nav.h / 2) && near(nav.discCy, nav.h / 2), `${tag} logo disc 32px, concentric with the bar's start (centre ${nav.discCx.toFixed(1)}, ${nav.discCy.toFixed(1)}; want ${nav.h / 2})`);
-    check(nav.endH === 48 && near(nav.endTop, 9) && near(nav.endBottom, 9) && near(nav.endRight, 9), `${tag} end control 48px, 8 + 1px border from top/bottom/end (${nav.endTop}/${nav.endBottom}/${nav.endRight})`);
+    if (nav.endH === undefined) notes.push(`n/a  ${tag} no end control in the bar on this page`);
+    else check(nav.endH === 48 && near(nav.endTop, 9) && near(nav.endBottom, 9) && near(nav.endRight, 9), `${tag} end control 48px, 8 + 1px border from top/bottom/end (${nav.endTop}/${nav.endBottom}/${nav.endRight})`);
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(500);
 
@@ -162,7 +163,7 @@ for (const route of PATHS) {
         };
       });
       check(!!trace && trace.nodes.length > 0, `${tag} trace drawn with ${trace?.nodes.length ?? 0} nodes`);
-      if (width >= 1024) {
+      if (width >= 1024 && (await page.locator("[data-trace-origin]").count())) {
         const o = await page.evaluate(() => {
           const d = document.querySelector("svg.trace path.trace-base").getAttribute("d");
           const m = /^M([\d.]+) ([\d.]+)/.exec(d);
@@ -233,6 +234,29 @@ for (const route of PATHS) {
     if (tl) {
       check(tl.dots.every((d) => near(d.cx, tl.spineX) && d.size === 16), `${tag} timeline spine through ${tl.dots.length} dot centres (x ${tl.spineX})`);
       check(tl.dots.every((d) => near(d.cy, d.lineCy)), `${tag} timeline dots level with their first line`);
+    }
+
+    /* Fields: 56px; the RFQ spine runs through its dots' centres */
+    const form = await page.evaluate(() => {
+      const fields = [...document.querySelectorAll("main input:not([type=checkbox]):not([tabindex='-1']), main select, main textarea")]
+        .filter((e) => e.getClientRects().length && !e.closest(".sr-only"))
+        .map((e) => ({ tag: e.tagName, h: e.getBoundingClientRect().height }));
+      const spine = document.querySelector("form [data-spine]");
+      const dots = spine ? [...document.querySelectorAll("form .pl-10 > span[aria-hidden]:first-child")].map((d) => d.getBoundingClientRect()) : [];
+      const sr = spine?.getBoundingClientRect();
+      return {
+        fields,
+        spine: sr && { x: sr.left + sr.width / 2, top: sr.top, bottom: sr.bottom },
+        dots: dots.map((d) => ({ cx: d.left + d.width / 2, cy: d.top + d.height / 2 })),
+      };
+    });
+    const oneLine = form.fields.filter((f) => f.tag !== "TEXTAREA");
+    if (oneLine.length) check(oneLine.every((f) => near(f.h, 56)), `${tag} ${oneLine.length} fields are 56px (${[...new Set(oneLine.map((f) => f.h))]})`);
+    if (form.spine && form.dots.length) {
+      const first = form.dots[0];
+      const last = form.dots[form.dots.length - 1];
+      check(form.dots.every((d) => near(d.cx, form.spine.x)), `${tag} form spine through all ${form.dots.length} dot centres (x ${form.spine.x})`);
+      check(near(form.spine.top, first.cy) && near(form.spine.bottom, last.cy), `${tag} form spine runs first dot centre → last dot centre`);
     }
 
     /* Menu → Close on the same pixel */
@@ -344,7 +368,7 @@ for (const route of PATHS) {
         return out;
       });
       check(js.initial < 150, `home JS up front ${js.initial.toFixed(1)} KB (budget 150 KB compressed)`);
-      check(js.lazy < 60, `home JS after hydration ${js.lazy.toFixed(1)} KB (GSAP, DrawSVG, Lenis; allowance ~60 KB)`);
+      check(js.lazy < 60, `home JS after hydration ${js.lazy.toFixed(1)} KB (GSAP, DrawSVG, Lenis, plus Next's prefetch of linked pages; allowance ~60 KB)`);
     }
 
     if (SHOTS) {
@@ -393,6 +417,64 @@ for (const route of PATHS) {
     return c ? { label: c.hasAttribute("data-label"), text: c.querySelector(".cursor-label").textContent } : null;
   });
   check(!!cur && cur.label && cur.text === "View", `cursor: becomes "View" over a category card`);
+  await ctx.close();
+}
+
+/* Flows: catalogue filters, copy → "Copied", add to quote → nav count, RFQ without Resend */
+{
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, permissions: ["clipboard-read", "clipboard-write"] });
+  const page = await ctx.newPage();
+  await page.goto(URL + "/products?category=networking&type=firewall", { waitUntil: "load" });
+  await page.waitForTimeout(800);
+  const n = await page.locator("main article").count();
+  check(n === 2, `catalogue: the home "Firewalls" link filters to firewalls (${n} cards)`);
+  await page.getByRole("button", { name: /^Optics & cabling/ }).click();
+  await page.waitForTimeout(400);
+  const optics = await page.locator("main article").count();
+  const url = new globalThis.URL(page.url());
+  check(optics === 5 && url.searchParams.get("category") === "optics" && !url.searchParams.get("type"), `catalogue: category chip filters and updates the URL (${optics} cards)`);
+  const first = page.locator("main article").first();
+  await first.scrollIntoViewIfNeeded();
+  await first.getByRole("button", { name: /copy part number/ }).click();
+  await page.waitForTimeout(150);
+  const badge = await first.locator("[data-badge]").textContent();
+  const clip = await page.evaluate(() => navigator.clipboard.readText().catch(() => ""));
+  check(badge === "Copied" && clip === "SFP-10G-SR", `copy: part number copied, badge reads "Copied" (${badge}, clipboard "${clip}")`);
+  await page.waitForTimeout(1600);
+  check((await first.locator("[data-badge]").textContent()) !== "Copied", `copy: badge returns after 1.5s`);
+  await first.getByRole("button", { name: /^Add to quote/ }).click();
+  await first.getByRole("button", { name: /^In quote/ }).click();
+  await page.evaluate(() => window.scrollTo(0, 2000));
+  await page.waitForTimeout(400);
+  const navQuote = await page.locator('header a[href="/contact"]').getAttribute("aria-label");
+  check(/2 items/.test(navQuote ?? ""), `quote list: the nav count follows (${navQuote})`);
+  await page.locator("#part-filter").fill("XYZ-123-NOPE");
+  await page.waitForTimeout(400);
+  check((await page.locator("main article").count()) === 0 && (await page.getByRole("button", { name: /Request XYZ-123-NOPE/ }).count()) === 1, `catalogue: an unknown part number offers a custom request`);
+
+  // RFQ: prefilled from the quote list; errors inline; graceful without Resend env.
+  await page.goto(URL + "/contact", { waitUntil: "load" });
+  await page.waitForTimeout(800);
+  check((await page.locator("#part-0").inputValue()) === "SFP-10G-SR" && (await page.locator("#qty-0").inputValue()) === "2", `RFQ: the part list is prefilled from the quote list`);
+  await page.getByRole("button", { name: "Send quote request" }).click();
+  await page.waitForTimeout(300);
+  const errs = await page.evaluate(() => [...document.querySelectorAll("[id$='-error']")].map((e) => e.id));
+  const focused = await page.evaluate(() => document.activeElement?.id);
+  check(errs.includes("name-error") && errs.includes("email-error") && focused === "name", `RFQ: inline errors, focus moves to the first (${errs.join(", ")}; focus ${focused})`);
+  const describedBy = await page.locator("#email").getAttribute("aria-describedby");
+  check(describedBy === "email-error", `RFQ: errors are tied to their fields with aria-describedby`);
+  const litBefore = await page.locator("form [data-lit]").count();
+  await page.locator("#name").fill("Test Person");
+  await page.locator("#email").fill("test@example.com");
+  await page.locator("#company").click();
+  await page.waitForTimeout(300);
+  const litAfter = await page.locator("form [data-lit]").count();
+  check(litAfter === litBefore + 2, `RFQ: each valid field lights its dot (${litBefore} → ${litAfter})`);
+  await page.getByRole("button", { name: "Send quote request" }).click();
+  await page.waitForTimeout(1500);
+  const alert = (await page.locator("form [role=alert]").textContent()) ?? "";
+  check(/isn't connected yet/.test(alert) && (await page.locator("#part-0").inputValue()) === "SFP-10G-SR", `RFQ: without RESEND_API_KEY it says so and keeps the list`);
+  await page.evaluate(() => localStorage.clear());
   await ctx.close();
 }
 

@@ -86,3 +86,8 @@ export const setLights = (on: boolean) => {
   lights.write(on);
   document.documentElement.dataset.lights = on ? "on" : "off";
 };
+export function clearQuote() {
+  quote.write([]);
+}
+/** Current quote list, read once (for prefilling forms). */
+export const readQuote = () => quote.read();

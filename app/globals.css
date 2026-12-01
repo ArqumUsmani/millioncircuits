@@ -483,3 +483,27 @@ html.has-cursor :is(input, textarea, select, [contenteditable="true"]) { cursor:
 .cursor[data-label] .cursor-dot { opacity: 0; scale: 0.5; }
 .cursor[data-label] .cursor-label { opacity: 1; scale: 1; }
 .cursor[data-hidden] { opacity: 0; }
+
+/* ═══════════════ Phase 3: pages ═══════════════ */
+
+/* The logo's arrow fires at moments of progress (quote sent). */
+.arrow-fire .shaft {
+  fill: none;
+  stroke: var(--art-circuit);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  animation: boot-draw 500ms var(--ease-signature) both;
+  filter: drop-shadow(0 0 6px var(--art-glow));
+}
+.arrow-fire .head {
+  fill: var(--art-circuit);
+  transform-box: fill-box;
+  animation: boot-shoot 300ms var(--ease-signature) 400ms both;
+  filter: drop-shadow(0 0 6px var(--art-glow));
+}
+
+/* RFQ progress spine: the packet that carries the request down it on send. */
+.packet {
+  transition: transform 700ms var(--ease-signature), opacity 150ms var(--ease-signature);
+}
