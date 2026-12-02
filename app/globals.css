@@ -187,9 +187,9 @@
   border-radius: var(--radius-xl);
 }
 
-/* Media frames for the hardware drawings: plain fog. */
+/* Media frames for the hardware drawings: the frame is fog; this layer stays clear so the spotlight shows. */
 @utility dot-grid {
-  background: var(--fog);
+  background: transparent;
 }
 
 /* The one soft glow: signal, faint, behind a hero or a closing call to action. */
@@ -275,4 +275,124 @@
 .label-swap { animation: fade-in 300ms var(--ease-signature) both; }
 @media (prefers-reduced-motion: reduce) {
   [data-reveal], .menu-item, .console-panel { animation-name: fade-in; }
+}
+
+/* ═══════════════ Alive: background elements and micro-interactions ═══════════════
+   Light versions of the client's references (techventics.com, dropship.io).
+   Everything below stops under reduced motion. */
+
+/* Spotlight: a soft signal light follows the pointer across cards (Spotlight.tsx sets --mx/--my). */
+.spotlight {
+  position: relative;
+  isolation: isolate;
+}
+.spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--signal) 11%, transparent), transparent 65%);
+  opacity: 0;
+  transition: opacity 300ms var(--ease-signature);
+  pointer-events: none;
+}
+.spotlight:hover::before { opacity: 1; }
+
+/* Cards lift a little on hover. */
+.lift { transition: transform 500ms var(--ease-signature), border-color 500ms var(--ease-signature), box-shadow 500ms var(--ease-signature); }
+.lift:hover { transform: translateY(-4px); box-shadow: var(--shadow-float); }
+
+/* Primary actions glow on hover. */
+.glow-hover { transition: box-shadow 300ms var(--ease-signature), background-color 300ms var(--ease-signature); }
+.glow-hover:hover { box-shadow: 0 12px 32px -12px color-mix(in srgb, var(--signal) 70%, transparent); }
+
+/* The signal phrase in a hero: a slow light sweep. */
+@keyframes sweep { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+@utility sweep {
+  background: linear-gradient(100deg, var(--signal) 40%, color-mix(in srgb, var(--signal) 45%, white) 50%, var(--signal) 60%) 0 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: sweep 6s var(--ease-signature) 1.2s infinite;
+  @media (prefers-reduced-motion: reduce) { animation: none; }
+}
+
+/* Ghost words: huge, faint, behind a section title; drift with the scroll where supported. */
+.ghost {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: -1;
+  transform: translate(-50%, -60%);
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(5rem, 15vw, 13rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--signal) 14%, transparent);
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--signal) 7%, transparent), transparent 85%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  pointer-events: none;
+  user-select: none;
+}
+@keyframes ghost-drift { from { translate: 0 24px; } to { translate: 0 -24px; } }
+@supports (animation-timeline: view()) {
+  .ghost { animation: ghost-drift linear both; animation-timeline: view(); }
+}
+
+/* Circuit traces: faint lines; pulses of current run along some of them. */
+.circuit path, .circuit circle { fill: none; }
+.circuit .c-line { stroke: color-mix(in srgb, var(--signal) 16%, transparent); stroke-width: 1; }
+.circuit .c-node { stroke: color-mix(in srgb, var(--signal) 22%, transparent); stroke-width: 1; fill: var(--paper); }
+.circuit .c-pulse {
+  stroke: var(--art-circuit);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 0.06 0.94;
+  filter: drop-shadow(0 0 4px var(--art-glow));
+  animation: pulse-run var(--d, 7s) linear var(--delay, 0s) infinite;
+}
+@keyframes pulse-run { from { stroke-dashoffset: 1.06; } to { stroke-dashoffset: 0; } }
+
+/* Part scanner (hero): parts stream through the beam; unknown in, found out. */
+.scanner { perspective: 1100px; mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent); }
+.scanner-plane { transform: rotateX(16deg); transform-style: preserve-3d; }
+.scanner-row { position: relative; height: 88px; cursor: grab; touch-action: pan-y; }
+.scanner-row:active { cursor: grabbing; }
+.scanner-layer { position: absolute; inset: 0; overflow: hidden; }
+.scanner-layer.is-skeleton { clip-path: inset(0 50% 0 0); }
+.scanner-layer.is-found { clip-path: inset(0 0 0 50%); }
+.scanner-track { position: absolute; left: 0; top: 8px; display: flex; gap: 16px; will-change: transform; }
+.scanner-beam {
+  position: absolute;
+  left: 50%;
+  top: -24px;
+  bottom: -24px;
+  width: 2px;
+  translate: -50% 0;
+  background: linear-gradient(to bottom, transparent, var(--signal) 20%, var(--signal) 80%, transparent);
+  box-shadow: 0 0 24px 4px color-mix(in srgb, var(--signal) 35%, transparent);
+  pointer-events: none;
+}
+
+/* Manifesto: words light from ash to ink as it scrolls past (ash still passes 4.5:1, so every state reads). */
+.manifesto-word { color: var(--ash); transition: color 300ms var(--ease-signature); }
+.manifesto-word[data-on] { color: var(--ink); }
+.manifesto-word.is-signal[data-on] { color: var(--signal); }
+
+/* Process staircase: the trace draws when the steps come into view. */
+.stair-trace path { fill: none; stroke: color-mix(in srgb, var(--signal) 45%, transparent); stroke-width: 1.5; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1400ms var(--ease-signature); }
+[data-in] .stair-trace path { stroke-dashoffset: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .circuit .c-pulse { animation: none; }
+  .circuit .c-pulse { display: none; }
+  .ghost { animation: none; }
+  .lift:hover { transform: none; }
+  .manifesto-word { color: var(--ink); }
+  .stair-trace path { stroke-dashoffset: 0; }
 }

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { CircuitBackdrop } from "./alive/CircuitBackdrop";
 import { SectionHeading } from "./SectionHeading";
 
 type Props = { label: string; children: ReactNode; lead?: ReactNode; extra?: ReactNode };
@@ -10,7 +11,8 @@ type Props = { label: string; children: ReactNode; lead?: ReactNode; extra?: Rea
  */
 export function PageHero({ label, children, lead, extra }: Props) {
   return (
-    <section data-page-hero className="glow-top relative pb-24 pt-40 text-ink md:pb-32 md:pt-48" aria-labelledby="page-title">
+    <section data-page-hero className="glow-top relative isolate overflow-hidden pb-24 pt-40 text-ink md:pb-32 md:pt-48" aria-labelledby="page-title">
+      <CircuitBackdrop seed={11} />
       <div className="shell flex flex-col items-center">
         <SectionHeading as="h1" size="hero" id="page-title" eyebrow={label} lead={lead}>
           {children}

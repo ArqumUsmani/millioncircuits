@@ -12,7 +12,7 @@ export function Card({ title, children, index, className }: Props) {
   return (
     <article
       className={cn(
-        "card-hairline flex h-full flex-col p-6 transition-[border-color] duration-500 hover:border-[color-mix(in_srgb,var(--signal)_50%,transparent)] md:p-8",
+        "card-hairline spotlight lift flex h-full flex-col p-6 hover:border-[color-mix(in_srgb,var(--signal)_50%,transparent)] md:p-8",
         className,
       )}
     >

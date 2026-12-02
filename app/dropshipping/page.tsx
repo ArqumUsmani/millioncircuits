@@ -88,7 +88,7 @@ export default function DropshippingPage() {
       </PageHero>
 
       <Section aria-labelledby="how">
-        <SectionHeading id="how" eyebrow="How it works" lead="Three things, set up once, then on every order.">
+        <SectionHeading id="how" eyebrow="How it works" ghost="BLIND" lead="Three things, set up once, then on every order.">
           Your name on everything <em>that leaves us.</em>
         </SectionHeading>
         <ul className="mt-16 grid gap-4 md:grid-cols-3">
@@ -112,7 +112,7 @@ export default function DropshippingPage() {
       </Section>
 
       <Section aria-labelledby="onboarding" tone="fog">
-        <SectionHeading id="onboarding" eyebrow="Onboarding" lead="From first message to first parcel, in five steps.">
+        <SectionHeading id="onboarding" eyebrow="Onboarding" ghost="PROCESS" lead="From first message to first parcel, in five steps.">
           Set up once, <em>ship on every order.</em>
         </SectionHeading>
         <div className="mt-16">

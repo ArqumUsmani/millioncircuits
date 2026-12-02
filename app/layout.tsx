@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Inter, Montserrat } from "next/font/google";
+import { Spotlight } from "@/components/alive/Spotlight";
 import { ConsoleTrigger } from "@/components/console/ConsoleTrigger";
 import { Footer } from "@/components/Footer";
 import { NavBar } from "@/components/NavBar";
@@ -61,6 +62,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </div>
         <Footer />
         <ConsoleTrigger />
+        <Spotlight />
       </body>
     </html>
   );

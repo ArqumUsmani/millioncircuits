@@ -49,7 +49,7 @@ export default function AboutPage() {
       </Section>
 
       <Section aria-labelledby="testing" tone="fog">
-        <SectionHeading id="testing" eyebrow="How we test" lead="Every refurbished unit takes the same path before it ships.">
+        <SectionHeading id="testing" eyebrow="How we test" ghost="TESTED" lead="Every refurbished unit takes the same path before it ships.">
           Nothing ships <em>until it passes.</em>
         </SectionHeading>
         <div className="mt-16">

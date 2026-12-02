@@ -21,7 +21,7 @@ export default function ProductsPage() {
         Every part, <em>by its number.</em>
       </PageHero>
       <Section aria-labelledby="catalogue">
-        <SectionHeading eyebrow="Catalogue" id="catalogue">
+        <SectionHeading eyebrow="Catalogue" id="catalogue" ghost="PARTS">
           Filter, copy, <em>add to quote.</em>
         </SectionHeading>
         <div className="mt-14 md:mt-16">

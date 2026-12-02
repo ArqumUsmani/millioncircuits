@@ -50,7 +50,7 @@ export function ProductCard({ product: p }: { product: Product }) {
   return (
     // Phones: a compact row (square art beside the details). From md: the WorkCard column.
     <article className="group/card grid h-full grid-cols-[8.5rem_minmax(0,1fr)] items-start gap-x-4 md:flex md:flex-col">
-      <div className="relative overflow-hidden rounded-xl border border-mist bg-fog">
+      <div className="spotlight relative overflow-hidden rounded-xl border border-mist bg-fog transition-[border-color,box-shadow] duration-500 group-hover/card:border-[color-mix(in_srgb,var(--signal)_40%,transparent)] group-hover/card:shadow-float">
         <div className="dot-grid aspect-square [perspective:900px] md:aspect-[16/11]">
           <div className="size-full transition-transform duration-[600ms] ease-[var(--ease-signature)] motion-safe:group-hover/card:[transform:rotateX(6deg)_rotateY(-8deg)_scale(1.02)]">
             <HardwareArt kind={p.type} />

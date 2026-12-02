@@ -13,6 +13,8 @@ type Props = {
   /** hero: display-l (page heroes) · l: display-m (sections) */
   size?: "hero" | "l";
   align?: "center" | "start";
+  /** A huge faint word behind the heading (techventics-style ghost). */
+  ghost?: string;
   className?: string;
 };
 
@@ -20,7 +22,7 @@ type Props = {
  * Section opener, minimal: an optional pill label, the heading (one phrase in
  * signal), and one sentence of lead. Centred by default.
  */
-export function SectionHeading({ eyebrow, children, lead, id, as: H = "h2", size = "l", align = "center", className }: Props) {
+export function SectionHeading({ eyebrow, children, lead, id, as: H = "h2", size = "l", align = "center", ghost, className }: Props) {
   const center = align === "center";
   // Widths in em/rem, not ch: ch changes with the font, so a web-font swap would rewrap the heading (layout shift).
   const heading = (
@@ -28,14 +30,20 @@ export function SectionHeading({ eyebrow, children, lead, id, as: H = "h2", size
       id={id}
       className={cn(
         "text-balance font-display [&_em]:not-italic [&_em]:text-signal",
-        size === "hero" ? "max-w-[12em] text-display-l" : "max-w-[14em] text-display-m",
+        size === "hero" && "[&_em]:sweep",
+        size === "hero" ? "max-w-[15em] text-display-l" : "max-w-[14em] text-display-m",
       )}
     >
       {children}
     </H>
   );
   return (
-    <div className={cn("flex flex-col gap-6", center ? "items-center text-center" : "items-start", className)}>
+    <div className={cn("relative isolate flex flex-col gap-6", center ? "items-center text-center" : "items-start", className)}>
+      {ghost && (
+        <span aria-hidden className="ghost">
+          {ghost}
+        </span>
+      )}
       {eyebrow && (
         <Reveal>
           <span className="pill-8 pill-border inline-flex items-center border-mist bg-paper font-mono text-mono-tag uppercase text-graphite">{eyebrow}</span>

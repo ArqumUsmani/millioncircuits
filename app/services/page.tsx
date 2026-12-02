@@ -57,7 +57,7 @@ export default function ServicesPage() {
       </PageHero>
 
       <Section aria-labelledby="services">
-        <SectionHeading id="services" eyebrow="What we do" lead="Five services, one contact. Mix them on a single order.">
+        <SectionHeading id="services" eyebrow="What we do" ghost="SERVICES" lead="Five services, one contact. Mix them on a single order.">
           Everything around <em>the hardware.</em>
         </SectionHeading>
         <ul className="mt-16 grid gap-4 md:grid-cols-2 lg:grid-cols-3">

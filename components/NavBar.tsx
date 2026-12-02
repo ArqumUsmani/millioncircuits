@@ -97,7 +97,9 @@ export function NavBar() {
     const ul = linksRef.current;
     const measure = () => {
       const a = ul?.querySelector<HTMLElement>('[aria-current="page"]');
-      setPill(a && ul ? { x: a.offsetLeft, w: a.offsetWidth } : null);
+      // Each link sits in its own positioned <li>: the pill's x is the li's offset within the list.
+      const li = a?.parentElement;
+      setPill(a && li && ul ? { x: li.offsetLeft, w: a.offsetWidth } : null);
     };
     measure();
     document.fonts?.ready.then(measure);

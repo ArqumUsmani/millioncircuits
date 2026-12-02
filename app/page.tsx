@@ -1,3 +1,8 @@
+import { CircuitBackdrop } from "@/components/alive/CircuitBackdrop";
+import { Manifesto } from "@/components/alive/Manifesto";
+import { ParticleMark } from "@/components/alive/ParticleMark";
+import { PartScanner } from "@/components/alive/PartScanner";
+import { TraceDivider } from "@/components/alive/TraceDivider";
 import { CategoryArt } from "@/components/art/HardwareArt";
 import { Button } from "@/components/Button";
 import { Card } from "@/components/Card";
@@ -27,8 +32,9 @@ const why = [
 export default function Home() {
   return (
     <>
-      {/* Hero: centred claim, two actions, and the product itself as the visual. */}
-      <section data-hero aria-labelledby="hero-title" className="glow-top relative pb-24 pt-40 text-ink md:pb-32 md:pt-48">
+      {/* Hero: centred claim and actions over a live circuit board; the part scanner streams beneath. */}
+      <section data-hero aria-labelledby="hero-title" className="glow-top relative isolate overflow-hidden pb-16 pt-40 text-ink md:pb-24 md:pt-48">
+        <CircuitBackdrop />
         <div className="shell flex flex-col items-center">
           <SectionHeading
             as="h1"
@@ -45,10 +51,10 @@ export default function Home() {
             </Button>
             <Button href="/dropshipping">Start dropshipping</Button>
           </Reveal>
-          <Reveal index={4} className="mt-16 w-full max-w-[52rem] md:mt-24">
-            <HeroConsole />
-          </Reveal>
         </div>
+        <Reveal index={4} className="mt-12 md:mt-16">
+          <PartScanner />
+        </Reveal>
       </section>
 
       {/* Brands: placeholders until the client supplies logos. */}
@@ -65,8 +71,33 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Try it: the real part search. */}
+      <Section aria-labelledby="find" tone="fog">
+        <SectionHeading id="find" eyebrow="Find a part" ghost="SEARCH" lead="Type a part number and add it to your quote. Press / anywhere on the site to search.">
+          Every part, <em>by its number.</em>
+        </SectionHeading>
+        <Reveal className="mx-auto mt-16 max-w-[52rem]">
+          <HeroConsole />
+        </Reveal>
+      </Section>
+
+      {/* Manifesto: the statement lights up as it scrolls; the M mark assembles from particles. */}
+      <section aria-label="What we do" className="relative overflow-hidden bg-paper py-24 md:py-40">
+        <div className="shell grid items-center gap-16 lg:grid-cols-12 lg:gap-8">
+          <div className="lg:col-span-7">
+            <p className="mb-8 font-mono text-mono-label uppercase text-ash">What we do</p>
+            <Manifesto text="We find the exact part, test it before it ships and send it out under your name. One list in, one quote out, and {{your customer only ever sees you.}}" />
+          </div>
+          <div className="lg:col-span-5">
+            <ParticleMark className="mx-auto w-full max-w-[30rem]" />
+          </div>
+        </div>
+      </section>
+
+      <TraceDivider />
+
       <Section aria-labelledby="supply">
-        <SectionHeading id="supply" eyebrow="What we supply" lead="New and certified refurbished, matched to the exact part number you send.">
+        <SectionHeading id="supply" eyebrow="What we supply" ghost="SUPPLY" lead="New and certified refurbished, matched to the exact part number you send.">
           Hardware for every rack, <em>by part number.</em>
         </SectionHeading>
         <ul className="mt-16 grid gap-x-4 gap-y-12 md:grid-cols-2 lg:grid-cols-3 lg:gap-x-8">
@@ -98,10 +129,10 @@ export default function Home() {
       </Section>
 
       <Section aria-labelledby="transit" tone="fog">
-        <SectionHeading id="transit" eyebrow="How it works" lead="One thread from the first part number to the tracking number.">
+        <SectionHeading id="transit" eyebrow="How it works" ghost="PROCESS" lead="One thread from the first part number to the tracking number.">
           From inquiry to <em>shipped</em>, in four steps.
         </SectionHeading>
-        <div className="mt-16">
+        <div className="mt-16 md:mt-24">
           <Steps steps={transit} />
         </div>
       </Section>
@@ -119,9 +150,12 @@ export default function Home() {
         </ul>
       </Section>
 
-      <section aria-labelledby="quote" className="glow-bottom py-24 text-ink md:py-40">
+      <TraceDivider flip />
+
+      <section aria-labelledby="quote" className="glow-bottom relative isolate overflow-hidden py-24 text-ink md:py-40">
+        <CircuitBackdrop seed={23} />
         <div className="shell flex flex-col items-center">
-          <SectionHeading id="quote" lead="Paste the part numbers, add quantities and condition, and we reply with one quote for the lot.">
+          <SectionHeading id="quote" ghost="QUOTE" lead="Paste the part numbers, add quantities and condition, and we reply with one quote for the lot.">
             Send us the <em>part list.</em>
           </SectionHeading>
           <Reveal index={3} className="mt-8 flex flex-wrap justify-center gap-4">

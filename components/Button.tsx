@@ -16,7 +16,7 @@ const SIZE: Record<Size, string> = {
 };
 
 const VARIANT: Record<Variant, string> = {
-  primary: "bg-signal text-on-signal hover:bg-ink",
+  primary: "glow-hover bg-signal text-on-signal hover:bg-ink",
   ghost: "pill-border border-mist text-ink hover:border-ink hover:bg-ink hover:text-paper",
 };
 

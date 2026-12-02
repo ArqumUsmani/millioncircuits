@@ -34,7 +34,7 @@ type Props = {
 export function WorkCard({ href, art, badge, title, meta, cursor = "View" }: Props) {
   return (
     <Link href={href} data-cursor={cursor} className="group/work block rounded-xl">
-      <div className="relative overflow-hidden rounded-xl border border-mist bg-fog">
+      <div className="spotlight relative overflow-hidden rounded-xl border border-mist bg-fog transition-[border-color,box-shadow] duration-500 group-hover/work:border-[color-mix(in_srgb,var(--signal)_40%,transparent)] group-hover/work:shadow-float">
         <div className="dot-grid aspect-[16/11] transition-transform duration-[1200ms] ease-[var(--ease-signature)] motion-safe:group-hover/work:scale-[1.04]">{art}</div>
         <Badge>{badge}</Badge>
       </div>
