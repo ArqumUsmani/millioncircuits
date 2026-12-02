@@ -2,7 +2,7 @@
 
 import { inView } from "motion";
 import { animate } from "motion/mini";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { DUR, EASE, RISE, STAGGER, prefersReducedMotion } from "@/lib/motion";
 
 type Props = {
@@ -14,16 +14,22 @@ type Props = {
 };
 
 /**
- * System reveal: rise 16px and fade, 600ms, once. Reduced motion: fade only.
- * Motion's mini animate (WAAPI) + inView keep this a few hundred bytes. Content
- * is hidden only once JS has run (html.js), so it never disappears without it.
+ * System reveal: rise 16px and fade, 600ms, 60ms stagger, once. Reduced motion: fade only.
+ *
+ * CSS first: every [data-reveal] plays its rise at first paint (globals.css),
+ * so what is on screen at load never waits for JavaScript (LCP). After
+ * hydration, anything still below the fold is set back to hidden and plays
+ * when it scrolls into view (Motion's inView + mini animate, a few hundred bytes).
  */
 export function Reveal({ children, index = 0, as: Tag = "div", className }: Props) {
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    if (el.getBoundingClientRect().top < window.innerHeight) return; // on screen at load: the CSS rise already ran
     const reduced = prefersReducedMotion();
+    el.style.animation = "none";
+    el.style.opacity = "0";
     return inView(
       el,
       () => {
@@ -40,7 +46,7 @@ export function Reveal({ children, index = 0, as: Tag = "div", className }: Prop
     );
   }, [index]);
   return (
-    <Tag ref={ref as never} data-reveal className={className}>
+    <Tag ref={ref as never} data-reveal className={className} style={{ "--i": index } as CSSProperties}>
       {children}
     </Tag>
   );

@@ -62,7 +62,7 @@ export default function Home() {
         >
           Your brand on the box. <em>Ours nowhere.</em>
         </SectionHeading>
-        <div className="mt-14 grid gap-12 md:mt-16 lg:grid-cols-12 lg:gap-8">
+        <div className="mt-14 grid gap-12 md:mt-16 lg:grid-cols-12 lg:gap-8 [&>*]:min-w-0">
           <div className="lg:col-span-6">
             <ol className="border-t border-mist">
               {dropship.map((d, i) => (

@@ -14,7 +14,8 @@ export function SmoothScroll() {
     let cancelled = false;
     import("lenis").then(({ default: Lenis }) => {
       if (cancelled) return;
-      const lenis = new Lenis({ autoRaf: true, anchors: true, lerp: 0.12 });
+      // Anchors land below the floating nav (the same offset as scroll-padding-top).
+      const lenis = new Lenis({ autoRaf: true, anchors: { offset: -112 }, lerp: 0.12 });
       setLenis(lenis);
       dispose = () => {
         lenis.destroy();

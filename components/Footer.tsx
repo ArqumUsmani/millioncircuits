@@ -3,18 +3,25 @@ import { isTodo, site, type Todo } from "@/data/site";
 import { Logo } from "./Logo";
 import { PowerSwitch } from "./PowerSwitch";
 
-function Fact({ value }: { value: string | Todo }) {
+const link = "link-trace text-body-s text-graphite transition-colors duration-300 hover:text-ink";
+
+function Fact({ value, href }: { value: string | Todo; href?: string }) {
   if (isTodo(value))
     return (
       <span className="font-mono text-mono-tag uppercase text-ash" title="Placeholder until the client confirms it">
         [TODO: {value.todo}]
       </span>
     );
-  return <>{value}</>;
+  return href ? (
+    <a href={href} className={link}>
+      {value}
+    </a>
+  ) : (
+    <>{value}</>
+  );
 }
 
 const heading = "font-mono text-mono-label uppercase text-ash";
-const link = "link-trace text-body-s text-graphite transition-colors duration-300 hover:text-ink";
 
 /** Footer on the light side of the board (the logo is drawn for a light ground). */
 export function Footer() {
@@ -65,15 +72,15 @@ export function Footer() {
             <dl className="mt-4 grid gap-2 text-body-s text-graphite">
               {(
                 [
-                  ["E-mail", site.contact.email],
-                  ["Phone", site.contact.phone],
-                  ["Hours", site.contact.hours],
+                  ["E-mail", site.contact.email, "mailto:"],
+                  ["Phone", site.contact.phone, "tel:"],
+                  ["Hours", site.contact.hours, ""],
                 ] as const
-              ).map(([k, v]) => (
+              ).map(([k, v, scheme]) => (
                 <div key={k}>
                   <dt className="sr-only">{k}</dt>
                   <dd>
-                    <Fact value={v} />
+                    <Fact value={v} href={scheme && !isTodo(v) ? scheme + v.replace(/s/g, "") : undefined} />
                   </dd>
                 </div>
               ))}

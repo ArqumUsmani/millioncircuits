@@ -9,10 +9,11 @@ export const isTodo = (v: unknown): v is Todo => typeof v === "object" && v !== 
 export const site = {
   name: "Million Circuits",
   role: "IT hardware, sourced and shipped under your name.",
-  url: todo("production domain, e.g. https://millioncircuits.com"),
+  // Confirmed by the client (2026-12-01): the domain of the quote mailbox.
+  url: "https://millioncircuits.com",
 
   contact: {
-    email: todo("sales e-mail address"),
+    email: "quote@millioncircuits.com", // confirmed by the client, 2026-12-01
     phone: todo("sales phone number"),
     address: todo("warehouse / office address"),
     hours: todo("business hours and time zone"),

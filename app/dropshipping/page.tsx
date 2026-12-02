@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/meta";
 import Link from "next/link";
 import { Button } from "@/components/Button";
 import { Card } from "@/components/Card";
@@ -10,10 +11,11 @@ import { SectionHeading } from "@/components/SectionHeading";
 import { LabelMaker } from "@/components/label/LabelMaker";
 import { Timeline, type Stop } from "@/components/Timeline";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Dropshipping",
   description: "Blind dropship and white-label packing for IT hardware. We ship to your customer under your name.",
-};
+  path: "/dropshipping",
+});
 
 const features = [
   {

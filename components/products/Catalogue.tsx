@@ -1,7 +1,6 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/Button";
 import { Field } from "@/components/Field";
 import { Chip } from "@/components/Tag";
@@ -32,13 +31,23 @@ function matches(p: Product, q: string) {
 /**
  * The catalogue: filter chips by category (then type) and condition, a part
  * number filter, and the product grid. Filters live in the URL, so the home
- * page's category cards link straight into a filtered view.
+ * page's category cards link straight into a filtered view. The page is
+ * static: it renders the whole catalogue on the server (fast first paint, no
+ * empty placeholder), then applies the URL's filters after hydration.
  */
 export function Catalogue() {
-  const params = useSearchParams();
-  const router = useRouter();
-  const pathname = usePathname();
+  const [params, setParams] = useState(() => new URLSearchParams());
   const quote = useQuote();
+  useEffect(() => {
+    const sync = () => {
+      const p = new URLSearchParams(window.location.search);
+      setParams(p);
+      setText(p.get("q") ?? "");
+    };
+    sync();
+    window.addEventListener("popstate", sync);
+    return () => window.removeEventListener("popstate", sync);
+  }, []);
 
   const category = (CATEGORIES.find((c) => c.key === params.get("category"))?.key ?? null) as CategoryKey | null;
   const types = category ? CATEGORIES.find((c) => c.key === category)!.types : [];
@@ -54,7 +63,8 @@ export function Catalogue() {
       else next.delete(k);
     }
     const s = next.toString();
-    router.replace(s ? `${pathname}?${s}` : pathname, { scroll: false });
+    window.history.replaceState(window.history.state, "", s ? `${window.location.pathname}?${s}` : window.location.pathname);
+    setParams(next);
   };
 
   const byText = useMemo(() => products.filter((p) => matches(p, q)), [q]);
@@ -146,15 +156,15 @@ export function Catalogue() {
           {results.length} {results.length === 1 ? "part" : "parts"}
         </p>
         {catalogue.sample && (
-          <p className="pill-8 pill-border pill-icon-start inline-flex items-center gap-2 border-mist font-mono text-mono-tag uppercase text-ash [--pill-icon:6px]">
+          <p className="pill-8 pill-border pill-icon-start inline-flex items-center gap-2 whitespace-nowrap border-mist font-mono text-mono-tag uppercase text-ash [--pill-icon:6px]">
             <span aria-hidden className="size-1.5 flex-none rounded-full bg-ash" />
-            Sample catalogue: stock shown is illustrative
+            Stock shown is sample data
           </p>
         )}
       </div>
 
       {results.length ? (
-        <ul className="mt-8 grid gap-x-4 gap-y-12 md:grid-cols-2 lg:grid-cols-3 lg:gap-x-8">
+        <ul className="mt-8 grid gap-x-4 gap-y-8 md:grid-cols-2 md:gap-y-12 lg:grid-cols-3 lg:gap-x-8">
           {results.map((p) => (
             <li key={p.part}>
               <ProductCard product={p} />

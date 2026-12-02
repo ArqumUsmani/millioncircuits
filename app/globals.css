@@ -158,6 +158,8 @@
 @layer base {
   html {
     background-color: var(--paper);
+    /* In-page anchors clear the floating nav: 24 + 66 + 22 → 112 (14 tiles). */
+    scroll-padding-top: 112px;
     -webkit-text-size-adjust: 100%;
   }
   body {
@@ -258,8 +260,8 @@
 @media (prefers-reduced-transparency: reduce) {
   .chrome-glass {
     background-color: var(--paper) !important;
+    /* Standard property only: the minifier adds the -webkit- prefix itself (writing both made it drop this one). */
     backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
   }
 }
 
@@ -347,9 +349,10 @@ html.lenis, html.lenis body { height: auto; }
 }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 
-/* Reveals start hidden only when JS runs (html.js is set before paint). */
-.js [data-reveal] { opacity: 0; }
-@media (prefers-reduced-motion: reduce) { .js [data-reveal] { opacity: 1; } }
+/* Reveals: CSS plays the rise at first paint (no JavaScript in the way of LCP);
+   Reveal.tsx re-hides what is below the fold after hydration and plays it on scroll. */
+[data-reveal] { animation: rise-in 600ms var(--ease-signature) both; animation-delay: calc(var(--i, 0) * 60ms); }
+@media (prefers-reduced-motion: reduce) { [data-reveal] { animation-name: fade-in; } }
 
 /* ═══════════════ Phase 2: home ═══════════════ */
 
@@ -432,6 +435,13 @@ html.lenis, html.lenis body { height: auto; }
   from { opacity: 0; transform: translateY(16px); }
   to { opacity: 1; transform: none; }
 }
+/* The name is on the board from first paint, faintly etched like the unpowered
+   mark beside it; it powers up and rises with the rest. (It is also the LCP
+   element: painted at first paint, it never waits for the sequence.) */
+@keyframes boot-rise-name {
+  from { opacity: 0.12; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
 .boot .mark-png { animation: boot-power 450ms var(--ease-signature) 950ms both; }
 .boot .mark-trace { animation: boot-overlay 1400ms linear both; }
 .boot .mark-trace .t,
@@ -444,6 +454,7 @@ html.lenis, html.lenis body { height: auto; }
 .boot .mark-trace .node { animation: boot-on 150ms var(--ease-signature) both; animation-delay: calc(250ms + var(--t) * 500ms); }
 .boot .mark-trace .arrow-head { transform-box: fill-box; animation: boot-shoot 300ms var(--ease-signature) 950ms both; }
 .boot .boot-rise { animation: boot-rise 600ms var(--ease-signature) both; animation-delay: calc(1000ms + var(--i, 0) * 60ms); }
+.boot .hero-name .boot-rise { animation-name: boot-rise-name; }
 .boot .hero-figure .mark-tilt { pointer-events: none; }
 
 /* ───── Hero field (canvas): off with the board lights ───── */
@@ -523,3 +534,33 @@ html.has-cursor :is(input, textarea, select, [contenteditable="true"]) { cursor:
 }
 [data-lights="off"] .timeline-trace [data-fill] { box-shadow: none; }
 [data-lights="off"] .timeline-trace [data-packet] { box-shadow: none; }
+
+/* ═══════════════ Phase 5 ═══════════════ */
+
+/* 404: a broken trace with a short-circuit spark. */
+.broken-trace path, .broken-trace circle { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.bt-lit { stroke: var(--art-circuit); stroke-width: 2; filter: drop-shadow(0 0 4px var(--art-circuit)); }
+.bt-end { stroke: var(--art-glow); stroke-width: 2; }
+.bt-pad { stroke: var(--art-circuit); stroke-width: 2; fill: var(--paper) !important; }
+.bt-dead { stroke: var(--art-circuit); stroke-opacity: 0.25; stroke-width: 2; }
+.bt-pad-dead { stroke: var(--art-circuit); stroke-opacity: 0.25; stroke-width: 2; }
+.bt-halo { fill: var(--signal-soft) !important; stroke: none; }
+.bt-arc { stroke: #fff; stroke-width: 2; filter: drop-shadow(0 0 6px var(--art-glow)) drop-shadow(0 0 12px var(--art-circuit)); }
+.bt-ray { stroke: var(--art-glow); stroke-width: 1.5; stroke-dasharray: 4 6; }
+@keyframes short {
+  0%, 18%, 22%, 60%, 64%, 100% { opacity: 1; }
+  20%, 62% { opacity: 0.15; }
+  40% { opacity: 0.7; }
+}
+@keyframes arc-jitter {
+  0%, 100% { transform: translateY(0); }
+  33% { transform: translateY(-2px) scaleY(-1); }
+  66% { transform: translateY(1px); }
+}
+.bt-spark { animation: short 1.4s steps(1, end) infinite; transform-box: fill-box; transform-origin: center; }
+.bt-arc { animation: arc-jitter 240ms steps(1, end) infinite; transform-box: fill-box; transform-origin: center; }
+[data-lights="off"] .bt-spark { display: none; }
+[data-lights="off"] .bt-lit { filter: none; stroke-opacity: 0.25; }
+@media (prefers-reduced-motion: reduce) {
+  .bt-spark, .bt-arc { animation: none; }
+}

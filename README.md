@@ -1,0 +1,52 @@
+# Million Circuits
+
+The website for Million Circuits: IT hardware, sourced and shipped under your name.
+Next.js 15 (App Router) and TypeScript, Tailwind CSS v4 on the Arqum Design System, deployed to Vercel.
+
+## Run it
+
+```bash
+npm install
+npm run dev            # http://localhost:3000
+npm run build && npm start
+```
+
+`npm run build` runs the 8-point spacing check first (`prebuild`) and fails on any off-grid gap.
+
+## Environment
+
+Copy `.env.example` to `.env.local` locally, and set the same keys in Vercel → Settings → Environment Variables. Never commit real values.
+
+| Key | What it does |
+|---|---|
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | Send quote requests through the cPanel mailbox (port 465 uses TLS; set `SMTP_SECURE=false` for 587). |
+| `RESEND_API_KEY` | Fallback transport if SMTP isn't set. |
+| `QUOTE_TO_EMAIL` | Where quotes go (defaults to `SMTP_USER`). |
+| `QUOTE_FROM_EMAIL` | The sender shown on quote e-mails. |
+
+With no transport set, the quote form says the inbox isn't connected and keeps the visitor's list.
+
+## Content to replace before launch
+
+- `data/products.json`: a **sample** catalogue (real part numbers, illustrative stock). Swap for the live inventory.
+- `data/site.ts`: phone, address, hours and ship-from locations are visible `[TODO]`s.
+- `data/legal.ts`: privacy, terms and warranty are drafts for counsel; every policy is a `[TODO]`.
+- Home → Brands: six placeholder frames until real logos are supplied.
+- About → story, and the testing steps (confirm them).
+
+## Logo
+
+`npm run logo` rebuilds every logo export and favicon from `Assets/Logo.jpeg` (keyed, never redrawn). Drop in a larger or vector source and rerun.
+
+## Checks
+
+Start a production server first: `npm run build && npx next start -p 3100`.
+
+| Command | What it checks |
+|---|---|
+| `npm run check:spacing` | Every gap on the 8-point grid. |
+| `npm run check:pixels` | At 1440 / 768 / 390: control heights, pill geometry, nav concentricity, trace and timeline geometry, hero fit, contrast, flows (console, label maker, catalogue, quote form), boot, reduced motion, JS budget. |
+| `npm run check:a11y` | axe (WCAG 2.2 AA) on every page, overflow at 320, focus rings, reduced transparency, 404, metadata and Open Graph images. |
+| `npm run check:lighthouse` | Performance and accessibility 95+, LCP under 2s, mobile and desktop. |
+
+To test a real quote send without a mailbox: `node scripts/smtp-sink.mjs --out mail.jsonl`, start the server with `SMTP_HOST=127.0.0.1 SMTP_PORT=2525 SMTP_SECURE=false SMTP_USER=quote@example.test SMTP_PASSWORD=x QUOTE_TO_EMAIL=quote@example.test`, then `node scripts/pixel-check.mjs --mail-log mail.jsonl`.

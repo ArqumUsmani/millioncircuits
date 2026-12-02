@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/meta";
 import { Button } from "@/components/Button";
 import { PageHero } from "@/components/PageHero";
 import { Reveal } from "@/components/Reveal";
@@ -7,10 +8,11 @@ import { SectionHeading } from "@/components/SectionHeading";
 import { Timeline, type Stop } from "@/components/Timeline";
 import { isTodo, site } from "@/data/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "About",
   description: "Who we are, how we test hardware before it ships, and where it ships from.",
-};
+  path: "/about",
+});
 
 // How we test: a standard refurbishment flow written from the brief
 // ("testing and warranty"). Confirm each step with the client before launch.

@@ -48,10 +48,11 @@ export function ProductCard({ product: p }: { product: Product }) {
   };
 
   return (
-    <article className="group/card flex h-full flex-col">
+    // Phones: a compact row (square art beside the details). From md: the WorkCard column.
+    <article className="group/card grid h-full grid-cols-[8.5rem_minmax(0,1fr)] items-start gap-x-4 md:flex md:flex-col">
       <div className="relative overflow-hidden rounded-xl border border-mist bg-fog">
-        <div className="dot-grid aspect-[16/11] [perspective:900px]">
-          <div className="size-full transition-transform duration-[600ms] ease-[var(--ease-signature)] group-hover/card:[transform:rotateX(6deg)_rotateY(-8deg)_scale(1.02)]">
+        <div className="dot-grid aspect-square [perspective:900px] md:aspect-[16/11]">
+          <div className="size-full transition-transform duration-[600ms] ease-[var(--ease-signature)] motion-safe:group-hover/card:[transform:rotateX(6deg)_rotateY(-8deg)_scale(1.02)]">
             <HardwareArt kind={p.type} />
           </div>
         </div>
@@ -60,7 +61,7 @@ export function ProductCard({ product: p }: { product: Product }) {
         </span>
       </div>
 
-      <div className="mt-4 flex flex-1 flex-col">
+      <div className="flex flex-1 flex-col md:mt-4">
         <button
           type="button"
           onClick={copy}
@@ -70,7 +71,7 @@ export function ProductCard({ product: p }: { product: Product }) {
         >
           {p.part}
         </button>
-        <h3 className="mt-2 font-display text-title">{p.title}</h3>
+        <h3 className="mt-2 font-display text-body-l md:text-title">{p.title}</h3>
         <p className="mt-2 text-body-s text-graphite">
           {p.brand}
           <span aria-hidden className="text-mist">
@@ -91,12 +92,13 @@ export function ProductCard({ product: p }: { product: Product }) {
             </Status>
           </li>
         </ul>
-        <div className="mt-auto pt-6">
-          <Button onClick={() => addToQuote(p.part)} data-cursor="Add to quote">
-            {inQuote ? `In quote (${inQuote.qty})` : "Add to quote"}
-            <span className="sr-only">{inQuote ? `, add another ${p.part}` : `: ${p.part}`}</span>
-          </Button>
-        </div>
+      </div>
+      {/* Phones: its own row under art and details (a 48px target never squeezes). md: the card's foot. */}
+      <div className="col-span-2 pt-4 md:mt-auto md:pt-6">
+        <Button onClick={() => addToQuote(p.part)} data-cursor="Add to quote">
+          {inQuote ? `In quote (${inQuote.qty})` : "Add to quote"}
+          <span className="sr-only">{inQuote ? `, add another ${p.part}` : `: ${p.part}`}</span>
+        </Button>
       </div>
     </article>
   );

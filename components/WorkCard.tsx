@@ -10,7 +10,7 @@ export function Badge({ children }: { children: ReactNode }) {
   return (
     <span
       data-badge
-      className="pill-8 absolute left-[calc(0.5rem-1px)] top-[calc(0.5rem-1px)] inline-flex items-center bg-paper/90 font-mono text-mono-tag uppercase text-ink"
+      className="chrome-glass pill-8 absolute left-[calc(0.5rem-1px)] top-[calc(0.5rem-1px)] inline-flex items-center bg-paper/90 font-mono text-mono-tag uppercase text-ink"
     >
       {children}
     </span>
@@ -35,7 +35,7 @@ export function WorkCard({ href, art, badge, title, meta, cursor = "View" }: Pro
   return (
     <Link href={href} data-cursor={cursor} className="group/work block rounded-xl">
       <div className="relative overflow-hidden rounded-xl border border-mist bg-fog">
-        <div className="dot-grid aspect-[16/11] transition-transform duration-[1200ms] ease-[var(--ease-signature)] group-hover/work:scale-[1.04]">{art}</div>
+        <div className="dot-grid aspect-[16/11] transition-transform duration-[1200ms] ease-[var(--ease-signature)] motion-safe:group-hover/work:scale-[1.04]">{art}</div>
         <Badge>{badge}</Badge>
       </div>
       <div className="mt-4 flex items-start justify-between gap-4">

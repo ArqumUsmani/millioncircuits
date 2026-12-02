@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { PageHero } from "@/components/PageHero";
 import { Section } from "@/components/Section";
 import { legal } from "@/data/legal";
+import { pageMeta } from "@/lib/meta";
 
 type Params = { slug: string };
 
@@ -13,7 +14,7 @@ export const generateStaticParams = () => legal.map((d) => ({ slug: d.slug }));
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { slug } = await params;
   const doc = legal.find((d) => d.slug === slug);
-  return doc ? { title: doc.label, description: doc.lead } : {};
+  return doc ? pageMeta({ title: doc.label, description: doc.lead, path: `/legal/${doc.slug}` }) : {};
 }
 
 const isTodo = (s: string) => s.startsWith("[TODO");

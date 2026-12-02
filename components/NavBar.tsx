@@ -182,7 +182,7 @@ export function NavBar() {
               aria-hidden={showQuote ? undefined : true}
               className={cn(
                 buttonClass("primary", "md"),
-                "hidden lg:inline-flex",
+                "max-lg:hidden", // a variant, so it always beats the button's own inline-flex
                 showQuote ? "visible opacity-100" : "invisible translate-y-1 opacity-0",
                 "transition-[opacity,transform,visibility,background-color] duration-300",
               )}

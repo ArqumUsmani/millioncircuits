@@ -260,6 +260,14 @@ for (const route of PATHS) {
       check(near(form.spine.top, first.cy) && near(form.spine.bottom, last.cy), `${tag} form spine runs first dot centre → last dot centre`);
     }
 
+    /* Below 1024 the bar's end holds Menu only (the quote lives in the menu); from 1024, no Menu. */
+    const ends = await page.evaluate(() =>
+      [...document.querySelectorAll('nav[aria-label="Main"] > div:last-child > *')]
+        .filter((e) => getComputedStyle(e).display !== "none")
+        .map((e) => e.textContent.trim().replace(/\s+/g, " ")),
+    );
+    check(width < 1024 ? ends.length === 1 && /^Menu/.test(ends[0]) : !ends.some((t) => /^Menu/.test(t)), `${tag} bar end: ${ends.join(" + ") || "(empty)"}`);
+
     /* Menu → Close on the same pixel */
     if (width < 1024) {
       const btn = page.locator('button[aria-controls="site-menu"]');
@@ -393,7 +401,7 @@ for (const route of PATHS) {
     overlay: +getComputedStyle(document.querySelector(".mark-trace")).opacity,
     name: +getComputedStyle(document.querySelector("h1 .boot-rise")).opacity,
   }));
-  check(early.boot && early.overlay > 0.5 && early.name < 0.05, `boot: at ~0.45s traces are drawing and the name has not risen yet`);
+  check(early.boot && early.overlay > 0.5 && early.name > 0 && early.name < 0.2, `boot: at ~0.45s traces are drawing; the name is a faint etching, not yet risen (${early.name})`);
   await page.waitForTimeout(2200);
   const late = await page.evaluate(() => ({
     boot: document.documentElement.classList.contains("boot"),
@@ -613,19 +621,26 @@ if (MAIL_LOG) {
   const page = await ctx.newPage();
   await page.goto(URL + "/", { waitUntil: "load" });
   await page.waitForTimeout(1500);
-  await page.waitForTimeout(500);
+  // Reveals fade (no rise) as they come into view: walk the page, then everything is visible and unmoved.
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.documentElement.scrollHeight; y += 300) {
+      window.scrollTo(0, y);
+      await new Promise((res) => setTimeout(res, 80));
+    }
+  });
+  await page.waitForTimeout(800);
   const r = await page.evaluate(() => ({
     nodes: [...document.querySelectorAll("svg.trace [data-node]")].map((g) => g.hasAttribute("data-lit")),
     eyebrows: [...document.querySelectorAll("[data-trace-eyebrow]")].map((e) => e.hasAttribute("data-lit")),
     lit: getComputedStyle(document.querySelector("svg.trace .trace-lit")).strokeDasharray,
-    reveals: [...document.querySelectorAll("[data-reveal]")].every((e) => getComputedStyle(e).opacity === "1"),
+    reveals: [...document.querySelectorAll("[data-reveal]")].every((e) => getComputedStyle(e).opacity === "1" && ["none", "matrix(1, 0, 0, 1, 0, 0)"].includes(getComputedStyle(e).transform)),
     lenis: document.documentElement.classList.contains("lenis"),
     boot: document.documentElement.classList.contains("boot"),
     cursor: !!document.querySelector(".cursor"),
   }));
   check(!r.boot && !r.cursor, `reduced motion: no boot sequence, no custom cursor`);
   check(r.nodes.length > 0 && r.nodes.every(Boolean) && r.eyebrows.every(Boolean) && r.lit === "none", `reduced motion: trace and every node shown lit`);
-  check(r.reveals, `reduced motion: all content visible without reveals`);
+  check(r.reveals, `reduced motion: reveals fade without rising; everything ends visible`);
   check(!r.lenis, `reduced motion: no smooth scroll`);
   await ctx.close();
 }

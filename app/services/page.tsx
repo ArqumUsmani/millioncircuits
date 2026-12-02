@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/meta";
 import Link from "next/link";
 import { Button } from "@/components/Button";
 import { Card } from "@/components/Card";
@@ -7,10 +8,11 @@ import { Reveal } from "@/components/Reveal";
 import { Section } from "@/components/Section";
 import { SectionHeading } from "@/components/SectionHeading";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Services",
   description: "Procurement, bulk and hard-to-find sourcing, IT asset disposition and recycling, shipping and forwarding, testing and warranty.",
-};
+  path: "/services",
+});
 
 // Service descriptions come from the brief. Anything that is a policy or a
 // certification is a visible TODO until the client confirms it.

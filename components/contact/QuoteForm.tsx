@@ -1,7 +1,6 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { sendQuote } from "@/app/contact/actions";
@@ -66,11 +65,8 @@ function summary(d: QuoteInput) {
 }
 
 export function QuoteForm() {
-  const params = useSearchParams();
-  const topicParam = params.get("topic");
-  const topic = (TOPICS as readonly string[]).includes(topicParam ?? "")
-    ? (topicParam as QuoteInput["topic"])
-    : "quote";
+  // The page is static (rendered on the server); ?topic= is applied after mount.
+  const [topic, setTopic] = useState<QuoteInput["topic"]>("quote");
   const [status, setStatus] = useState<Status>("idle");
   const [copied, setCopied] = useState(false);
   const [packet, setPacket] = useState(false);
@@ -103,18 +99,18 @@ export function QuoteForm() {
   const { fields, append, remove } = useFieldArray({ control, name: "parts" });
   const v = useWatch({ control }) as QuoteInput;
 
-  // Prefill the part list from the visitor's quote list (NavBar count, "Add to quote").
+  // Prefill from the URL's topic and the visitor's quote list (NavBar count, "Add to quote").
   useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get("topic");
+    const nextTopic = (TOPICS as readonly string[]).includes(t ?? "") ? (t as QuoteInput["topic"]) : "quote";
+    setTopic(nextTopic);
     const items = readQuote();
-    if (items.length)
-      reset({
-        ...getValues(),
-        parts: items.map((i) => ({
-          part: i.part,
-          qty: i.qty,
-          condition: "any",
-        })),
-      });
+    reset({
+      ...getValues(),
+      topic: nextTopic,
+      dropship: nextTopic === "dropshipping" || getValues().dropship,
+      ...(items.length ? { parts: items.map((i) => ({ part: i.part, qty: i.qty, condition: "any" as const })) } : {}),
+    });
   }, [reset, getValues]);
 
   const ok = (k: "name" | "email") =>
@@ -258,7 +254,7 @@ export function QuoteForm() {
               return (
                 <div
                   key={f.id}
-                  className="grid grid-cols-[1fr_6rem] gap-4 md:grid-cols-[1fr_7rem_11rem_2.5rem]"
+                  className="grid grid-cols-[6rem_minmax(0,1fr)_2.5rem] gap-4 md:grid-cols-[1fr_7rem_11rem_2.5rem]"
                 >
                   <Field
                     id={`part-${i}`}
@@ -266,7 +262,7 @@ export function QuoteForm() {
                       i === 0 ? "Part number" : `Part number, line ${i + 1}`
                     }
                     hideLabel={i > 0}
-                    className="col-span-2 md:col-span-1"
+                    className="col-span-3 md:col-span-1"
                     autoComplete="off"
                     spellCheck={false}
                     placeholder="e.g. C9300-48P"
@@ -299,8 +295,9 @@ export function QuoteForm() {
                     disabled={fields.length === 1}
                     aria-label={`Remove line ${i + 1}${v.parts?.[i]?.part ? `, ${v.parts[i].part}` : ""}`}
                     className={cn(
-                      "col-span-2 grid size-10 place-items-center justify-self-end rounded-full border border-mist text-ink transition-colors duration-300 hover:border-ink disabled:opacity-50 md:col-span-1",
-                      i === 0 ? "md:mt-8" : "md:mt-2",
+                      "grid size-10 place-items-center justify-self-end rounded-full border border-mist text-ink transition-colors duration-300 hover:border-ink disabled:opacity-50",
+                      // Centred on the 56px inputs: label row 16 + 8, then (56 − 40) / 2.
+                      i === 0 ? "mt-8" : "mt-2",
                     )}
                   >
                     <svg

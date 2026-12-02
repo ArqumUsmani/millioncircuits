@@ -56,7 +56,8 @@ export function Chip({ pressed, children, count, className, ...rest }: ChipProps
       {...rest}
     >
       {children}
-      {count !== undefined && <span className="opacity-60">{count}</span>}
+      {/* Counts read softer than the label (the system's 60% opacity fails 4.5:1, so: ash, or on-signal when pressed). */}
+      {count !== undefined && <span className={pressed ? undefined : "text-ash"}>{count}</span>}
     </button>
   );
 }
