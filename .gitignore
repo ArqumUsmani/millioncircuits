@@ -11,3 +11,8 @@ playwright-report/
 .DS_Store
 .claude/settings.local.json
 .claude/data/
+
+# Screen recordings and other working media (not site assets)
+Assets/*.mp4
+Assets/*.mov
+Assets/*.webm
