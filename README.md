@@ -2,6 +2,7 @@
 
 The website for Million Circuits: IT hardware, sourced and shipped under your name.
 Next.js 15 (App Router) and TypeScript, Tailwind CSS v4 on the Arqum Design System, deployed to Vercel.
+Minimal and light: centred sections, one blue accent, and the product (the part search, the label maker) as the visuals.
 
 ## Run it
 
@@ -45,7 +46,7 @@ Start a production server first: `npm run build && npx next start -p 3100`.
 | Command | What it checks |
 |---|---|
 | `npm run check:spacing` | Every gap on the 8-point grid. |
-| `npm run check:pixels` | At 1440 / 768 / 390: control heights, pill geometry, nav concentricity, trace and timeline geometry, hero fit, contrast, flows (console, label maker, catalogue, quote form), boot, reduced motion, JS budget. |
+| `npm run check:pixels` | At 1440 / 768 / 390: control heights, pill geometry, nav geometry, badge insets, field heights, contrast, flows (hero console, part console, label maker, catalogue, quote form), reduced motion, JS budget. |
 | `npm run check:a11y` | axe (WCAG 2.2 AA) on every page, overflow at 320, focus rings, reduced transparency, 404, metadata and Open Graph images. |
 | `npm run check:lighthouse` | Performance and accessibility 95+, LCP under 2s, mobile and desktop. |
 

@@ -80,13 +80,6 @@ export function removeFromQuote(part: string) {
   quote.write(quote.read().filter((x) => x.part !== part));
 }
 
-/* ---- Board lights (footer power switch): canvas layers and pulses ---- */
-const lights = createStore<boolean>("mc:lights", true, (raw) => JSON.parse(raw) !== false);
-export const useLights = lights.use;
-export const setLights = (on: boolean) => {
-  lights.write(on);
-  document.documentElement.dataset.lights = on ? "on" : "off";
-};
 export function clearQuote() {
   quote.write([]);
 }

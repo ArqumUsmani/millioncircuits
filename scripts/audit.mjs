@@ -9,8 +9,8 @@
 //   · no horizontal overflow at 320 and 390
 //   · keyboard: every focusable element shows the 2px signal ring
 //   · reduced transparency: the floating chrome turns solid
-//   · reduced motion: hover tilts/lifts stay still; the 404 spark holds
-//   · 404: real status, broken trace and spark, no index
+//   · reduced motion: hover tilts/lifts stay still
+//   · 404: real status, heading, no index
 //   · metadata: title, description, canonical, Open Graph image (and that it
 //     renders), JSON-LD, sitemap, robots, manifest
 import AxeBuilder from "@axe-core/playwright";
@@ -145,9 +145,6 @@ for (const path of ["/", "/contact", "/products"]) {
   await page.waitForTimeout(300);
   const t = await card.locator(".dot-grid > div").evaluate((e) => getComputedStyle(e).transform);
   check(t === "none", `reduced motion: product art does not tilt on hover (${t})`);
-  await page.goto(BASE + "/no-such-page", { waitUntil: "load" });
-  const spark = await page.locator(".bt-spark").evaluate((e) => getComputedStyle(e).animationName);
-  check(spark === "none", `reduced motion: the 404 spark holds still`);
   await ctx.close();
 }
 
@@ -158,10 +155,9 @@ for (const path of ["/", "/contact", "/products"]) {
   const res = await page.goto(BASE + "/no-such-page", { waitUntil: "load" });
   const r = await page.evaluate(() => ({
     h1: document.querySelector("h1")?.textContent,
-    spark: !!document.querySelector(".broken-trace .bt-spark"),
     robots: document.querySelector('meta[name="robots"]')?.getAttribute("content") ?? "",
   }));
-  check(res.status() === 404 && /goes nowhere/.test(r.h1 ?? "") && r.spark && /noindex/.test(r.robots), `404: status 404, broken trace with a spark, noindex`);
+  check(res.status() === 404 && /goes nowhere/.test(r.h1 ?? "") && /noindex/.test(r.robots), `404: status 404, a clear heading, noindex`);
   await ctx.close();
 }
 
@@ -198,7 +194,7 @@ for (const path of ["/", "/contact", "/products"]) {
   for (const [p, re] of [
     ["/sitemap.xml", /<loc>https:\/\/millioncircuits\.com\/products<\/loc>/],
     ["/robots.txt", /Sitemap: https:\/\/millioncircuits\.com\/sitemap\.xml/],
-    ["/manifest.webmanifest", /"theme_color":"#061a33"/],
+    ["/manifest.webmanifest", /"theme_color":"#ffffff"/],
   ]) {
     const r = await page.request.get(BASE + p);
     check(r.status() === 200 && re.test(await r.text()), `${p} is served`);

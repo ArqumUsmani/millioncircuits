@@ -3,53 +3,53 @@ import { cn } from "@/lib/cn";
 import { Reveal } from "./Reveal";
 
 type Props = {
-  /** Two digits: "01". */
-  index: string;
-  label: string;
+  /** A short label in a pill above the heading (optional). */
+  eyebrow?: string;
   /** Sentence-case claim ending in a full stop, with exactly one <em> phrase (set in signal). */
   children: ReactNode;
   lead?: ReactNode;
   id?: string;
   as?: "h1" | "h2";
-  /** "xl" for a closing statement (display-xl). */
-  size?: "l" | "xl";
+  /** hero: display-l (page heroes) · l: display-m (sections) */
+  size?: "hero" | "l";
+  align?: "center" | "start";
   className?: string;
 };
 
 /**
- * Section opener (system anatomy): eyebrow "(NN)" + 32px hairline + label,
- * space-24, display-l heading (≤ 18ch, one phrase in signal), optional lead in
- * the right four columns. The "(NN)" index is the page trace's node: the
- * current branches in here and lights the hairline.
+ * Section opener, minimal: an optional pill label, the heading (one phrase in
+ * signal), and one sentence of lead. Centred by default.
  */
-export function SectionHeading({ index, label, children, lead, id, as: H = "h2", size = "l", className }: Props) {
+export function SectionHeading({ eyebrow, children, lead, id, as: H = "h2", size = "l", align = "center", className }: Props) {
+  const center = align === "center";
+  // Widths in em/rem, not ch: ch changes with the font, so a web-font swap would rewrap the heading (layout shift).
+  const heading = (
+    <H
+      id={id}
+      className={cn(
+        "text-balance font-display [&_em]:not-italic [&_em]:text-signal",
+        size === "hero" ? "max-w-[12em] text-display-l" : "max-w-[14em] text-display-m",
+      )}
+    >
+      {children}
+    </H>
+  );
   return (
-    <div className={cn("grid gap-x-8 lg:grid-cols-12 lg:items-end", className)}>
-      <div className="lg:col-span-8">
+    <div className={cn("flex flex-col gap-6", center ? "items-center text-center" : "items-start", className)}>
+      {eyebrow && (
         <Reveal>
-          <p data-trace-eyebrow className="mb-6 flex items-center gap-4 font-mono text-mono-label uppercase text-ash">
-            <span data-trace-node={index} className="text-signal">
-              ({index})
-            </span>
-            <span aria-hidden className="eyebrow-rule relative h-px w-8 flex-none bg-mist" />
-            <span>{label}</span>
-          </p>
+          <span className="pill-8 pill-border inline-flex items-center border-mist bg-paper font-mono text-mono-tag uppercase text-graphite">{eyebrow}</span>
         </Reveal>
-        <Reveal index={1}>
-          <H
-            id={id}
-            className={cn(
-              "max-w-heading text-balance font-display [&_em]:not-italic [&_em]:text-signal",
-              size === "xl" ? "text-display-xl" : "text-display-l",
-            )}
-          >
-            {children}
-          </H>
-        </Reveal>
-      </div>
+      )}
+      {size === "hero" ? (
+        // A page's h1 is its largest text: it paints at first paint (no fade), so LCP never waits.
+        heading
+      ) : (
+        <Reveal index={1}>{heading}</Reveal>
+      )}
       {lead && (
-        <Reveal index={2} className="lg:col-span-4">
-          <p className="mt-6 max-w-[34ch] text-body text-graphite lg:mt-0">{lead}</p>
+        <Reveal index={2}>
+          <p className={cn("max-w-[36rem] text-body-l text-graphite", center && "mx-auto")}>{lead}</p>
         </Reveal>
       )}
     </div>

@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { isTodo, site, type Todo } from "@/data/site";
 import { Logo } from "./Logo";
-import { PowerSwitch } from "./PowerSwitch";
 
 const link = "link-trace text-body-s text-graphite transition-colors duration-300 hover:text-ink";
 
@@ -23,10 +22,10 @@ function Fact({ value, href }: { value: string | Todo; href?: string }) {
 
 const heading = "font-mono text-mono-label uppercase text-ash";
 
-/** Footer on the light side of the board (the logo is drawn for a light ground). */
+/** Footer: logo, links, contact. */
 export function Footer() {
   return (
-    <footer data-board="light" className="border-t border-mist bg-paper text-ink">
+    <footer className="border-t border-mist bg-paper text-ink">
       <div className="shell py-16 md:py-24">
         <div className="grid gap-12 md:grid-cols-12 md:gap-8">
           <div className="md:col-span-5">
@@ -90,7 +89,6 @@ export function Footer() {
 
         <div className="mt-16 flex flex-wrap items-center justify-between gap-4 border-t border-mist pt-8">
           <p className="font-mono text-mono-label uppercase text-ash">© {new Date().getFullYear()} Million Circuits</p>
-          <PowerSwitch />
         </div>
       </div>
     </footer>

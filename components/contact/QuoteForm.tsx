@@ -9,48 +9,19 @@ import { Field, Select, TextArea } from "@/components/Field";
 import { copyText } from "@/components/products/ProductCard";
 import { isTodo, site } from "@/data/site";
 import { cn } from "@/lib/cn";
-import { prefersReducedMotion } from "@/lib/motion";
 import {
   TOPICS,
-  partLine,
   quoteSchema,
   type QuoteData,
   type QuoteInput,
 } from "@/lib/quote-schema";
 import { clearQuote, readQuote } from "@/lib/store";
-import { ArrowFire } from "./ArrowFire";
 
 type Status = "idle" | "sending" | "sent" | "not-configured" | "failed";
 
-/**
- * One stop on the form's progress spine (Timeline geometry: the 16px dot sits
- * on the spine at x = 8, level with the field's 16px mono label). The dot
- * lights when its field is valid.
- */
-function Stop({
-  lit,
-  children,
-  className,
-  last,
-}: {
-  lit: boolean;
-  children: ReactNode;
-  className?: string;
-  last?: boolean;
-}) {
-  return (
-    <div
-      data-last-stop={last || undefined}
-      className={cn("relative pl-10", className)}
-    >
-      <span
-        aria-hidden
-        data-lit={lit || undefined}
-        className="absolute left-0 top-0 size-4 rounded-full border-2 border-mist bg-paper transition-colors duration-300 data-[lit]:border-signal data-[lit]:bg-signal"
-      />
-      {children}
-    </div>
-  );
+/** One block of the form (the minimal design has no progress spine). */
+function Stop({ children, className }: { lit?: boolean; children: ReactNode; className?: string; last?: boolean }) {
+  return <div className={className}>{children}</div>;
 }
 
 const emptyLine = { part: "", qty: 1, condition: "any" as const };
@@ -69,9 +40,6 @@ export function QuoteForm() {
   const [topic, setTopic] = useState<QuoteInput["topic"]>("quote");
   const [status, setStatus] = useState<Status>("idle");
   const [copied, setCopied] = useState(false);
-  const [packet, setPacket] = useState(false);
-  const formRef = useRef<HTMLFormElement>(null);
-  const [spineH, setSpineH] = useState(0);
   const doneRef = useRef<HTMLHeadingElement>(null);
 
   const {
@@ -113,19 +81,7 @@ export function QuoteForm() {
     });
   }, [reset, getValues]);
 
-  const ok = (k: "name" | "email") =>
-    quoteSchema.shape[k].safeParse(v[k]).success;
-  const filled = (k: "company" | "phone" | "notes") =>
-    !!v[k]?.trim() && !errors[k];
-  const lit = {
-    parts:
-      !!v.parts?.length && v.parts.every((p) => partLine.safeParse(p).success),
-    name: ok("name"),
-    email: ok("email"),
-    company: filled("company"),
-    phone: filled("phone"),
-    notes: filled("notes"),
-  };
+  const lit = { parts: false, name: false, email: false, company: false, phone: false, notes: false };
 
   const onSubmit = async (data: QuoteData) => {
     setStatus("sending");
@@ -134,10 +90,6 @@ export function QuoteForm() {
       return setStatus(
         r.reason === "not-configured" ? "not-configured" : "failed",
       );
-    if (!prefersReducedMotion()) {
-      setPacket(true);
-      await new Promise((res) => setTimeout(res, 750));
-    }
     clearQuote();
     setStatus("sent");
   };
@@ -146,27 +98,14 @@ export function QuoteForm() {
     if (status === "sent") doneRef.current?.focus();
   }, [status]);
 
-  // The spine runs from the first dot's centre to the last dot's centre.
-  useEffect(() => {
-    const form = formRef.current;
-    if (!form) return;
-    const measure = () => {
-      const last = form.querySelector<HTMLElement>("[data-last-stop]");
-      if (last)
-        setSpineH(
-          last.getBoundingClientRect().top - form.getBoundingClientRect().top,
-        );
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(form);
-    return () => ro.disconnect();
-  }, [status]);
-
   if (status === "sent")
     return (
       <div className="grid justify-items-start gap-6" role="status">
-        <ArrowFire className="h-auto w-40" />
+        <span aria-hidden className="grid size-12 place-items-center rounded-full bg-signal text-on-signal">
+          <svg viewBox="0 0 14 14" width={18} height={18} fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
+            <path d="m3 7.5 2.5 2.5L11 4.5" />
+          </svg>
+        </span>
         <h2
           ref={doneRef}
           tabIndex={-1}
@@ -195,7 +134,6 @@ export function QuoteForm() {
                 notes: "",
                 website: "",
               });
-              setPacket(false);
               setStatus("idle");
             }}
           >
@@ -209,32 +147,14 @@ export function QuoteForm() {
 
   return (
     <form
-      ref={formRef}
       onSubmit={handleSubmit(onSubmit)}
       noValidate
       aria-describedby="form-help"
       className="relative"
     >
       <p id="form-help" className="sr-only">
-        Fields marked optional can be left empty. Each completed field lights a
-        dot on the progress line.
+        Fields marked optional can be left empty.
       </p>
-      {/* The progress spine: 1px on x = 8, through the dots' centres. */}
-      <div
-        aria-hidden
-        data-spine
-        className="absolute left-[calc(0.5rem-0.5px)] top-2 w-px bg-mist"
-        style={{ height: spineH }}
-      >
-        <span
-          className="packet absolute -left-1 top-0 size-2 rounded-full bg-[var(--art-glow)] shadow-[0_0_0_4px_var(--signal-soft),0_0_12px_var(--art-glow)]"
-          style={{
-            transform: `translateY(${packet ? spineH : 0}px)`,
-            opacity: packet ? 1 : 0,
-          }}
-        />
-      </div>
-
       <div className="grid gap-12">
         <Stop lit>
           <Select id="topic" label="What is this about?" {...register("topic")}>

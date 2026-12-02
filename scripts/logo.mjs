@@ -162,6 +162,8 @@ await writeFile("public/brand/logo-mark.png", markBuf);
 await png(sharp(markBuf).resize(resize(512, 512))).toFile("public/brand/logo-mark-512.png");
 // The nav's 32px logo disc shows the mark 22px wide: a 2x file, so no image optimiser is needed.
 await png(sharp(markBuf).resize(44, null, { kernel: "lanczos3" })).toFile("public/brand/logo-mark-44.png");
+// The nav shows the full logo 32px tall (143 wide): a 2x file, 64px tall.
+await png(sharp(full).resize(null, 64, { kernel: "lanczos3" })).toFile("public/brand/logo-nav.png");
 
 // Padded-square icons. `fill` = fraction of the square the mark's long side takes.
 const square = async (size, fill, bg) => {

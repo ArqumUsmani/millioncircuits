@@ -11,8 +11,8 @@ import { addToQuote, quoteCount, readQuote } from "@/lib/store";
 
 /*
   The part number console (command menu, system anatomy: radius-xl panel,
-  shadow-overlay; rows and the input sit 8px in, so their radius is 24 − 8 = 16). Terminal-like, set in Geist Mono, on the dark side of the
-  board. A combobox: the input owns focus, ↑ ↓ move the active option
+  shadow-overlay; rows and the input sit 8px in, so their radius is 24 − 8 = 16). Part numbers
+  in Geist Mono. A combobox: the input owns focus, ↑ ↓ move the active option
   (aria-activedescendant), ↵ adds the part to the quote, ⇧↵ opens it in the
   catalogue, Esc closes. Unmatched part numbers can be added as a custom
   request. Focus is trapped in the dialog; the page behind is inert.
@@ -110,18 +110,18 @@ export function Console({ onClose }: { onClose: () => void }) {
   const optId = (i: number) => `${uid}-opt-${i}`;
 
   return (
-    <div data-board="dark" className="console-enter fixed inset-0 z-[90] text-ink" onKeyDown={onKey}>
-      <div aria-hidden className="chrome-glass absolute inset-0 bg-[rgb(6_26_51/0.6)] backdrop-blur-sm" onClick={onClose} />
+    <div className="console-enter fixed inset-0 z-[90] text-ink" onKeyDown={onKey}>
+      <div aria-hidden className="chrome-glass absolute inset-0 bg-[rgb(6_26_51/0.25)] backdrop-blur-sm" onClick={onClose} />
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={`${uid}-title`}
-        className="console-panel relative mx-auto mt-[12vh] w-[min(40rem,calc(100%-2rem))] rounded-xl border border-mist bg-fog p-[calc(0.5rem-1px)] font-mono shadow-overlay"
+        className="console-panel relative mx-auto mt-[12vh] w-[min(40rem,calc(100%-2rem))] rounded-xl border border-mist bg-paper p-[calc(0.5rem-1px)] font-mono shadow-overlay"
       >
         <div className="flex items-center justify-between px-4 pb-2 pt-2">
           <h2 id={`${uid}-title`} className="text-mono-label uppercase text-ash">
-            <span className="text-signal">mc:~$</span> find a part
+            Find a part
           </h2>
           <button type="button" onClick={onClose} className="pill-6 pill-border inline-flex items-center border-mist text-[10px] uppercase leading-4 tracking-[0.1em] text-ash hover:border-ink hover:text-ink">
             Esc
@@ -145,7 +145,7 @@ export function Console({ onClose }: { onClose: () => void }) {
             value={q}
             onChange={(e) => setQ(e.currentTarget.value)}
             placeholder="C9300-48P"
-            className="block h-14 w-full rounded-lg border border-line-strong bg-paper pe-4 ps-10 text-body text-ink placeholder:text-ash focus:border-ink"
+            className="block h-14 w-full rounded-lg border border-line-strong bg-fog pe-4 ps-10 text-body text-ink placeholder:text-ash focus:border-ink"
           />
         </div>
 
@@ -169,7 +169,7 @@ export function Console({ onClose }: { onClose: () => void }) {
                   data-index={i}
                   onMouseMove={() => active !== i && setActive(i)}
                   onClick={() => run(it)}
-                  className={cn("flex cursor-pointer items-center justify-between gap-4 rounded-lg px-4 py-2", on && "bg-paper")}
+                  className={cn("flex cursor-pointer items-center justify-between gap-4 rounded-lg px-4 py-2", on && "bg-fog")}
                 >
                   {it.kind === "part" && (
                     <>

@@ -1,50 +1,75 @@
+import { CategoryArt } from "@/components/art/HardwareArt";
 import { Button } from "@/components/Button";
 import { Card } from "@/components/Card";
-import { Hero } from "@/components/hero/Hero";
-import { CategoryArt } from "@/components/art/HardwareArt";
+import { HeroConsole } from "@/components/console/HeroConsole";
+import { LabelMaker } from "@/components/label/LabelMaker";
 import { Reveal } from "@/components/Reveal";
 import { Section } from "@/components/Section";
 import { SectionHeading } from "@/components/SectionHeading";
-import { LabelMaker } from "@/components/label/LabelMaker";
-import { Timeline, type Stop } from "@/components/Timeline";
+import { Steps, type Step } from "@/components/Steps";
 import { WorkCard } from "@/components/WorkCard";
 import { categories } from "@/data/categories";
 
-const dropship = [
-  { title: "Blind dropship", body: "We ship straight to your customer. The parcel carries your name and return address, never ours." },
-  { title: "White-label packing", body: "Your packing slip, your logo, your order reference. Plain outer boxes with no supplier marks." },
-  { title: "Real-time inventory", body: "Check stock and condition before you quote your own customer, so you never sell what we can't ship." },
-];
-
-const transit: Stop[] = [
-  { label: "Inquiry", title: "Send the part list.", body: "Part numbers, quantities and condition: new or refurbished. One line or a whole spreadsheet." },
-  { label: "Quote", title: "We price the whole list.", body: "Availability, condition and lead time for every line, on one quote." },
-  { label: "Purchase order", title: "You send a PO.", body: "We pick, test and pack it, under your name if you dropship." },
-  { label: "Shipped", title: "Tracking as soon as it leaves.", body: "To you, or straight to your customer with no trace of us." },
+const transit: Step[] = [
+  { label: "Inquiry", title: "Send the part list.", body: "Part numbers, quantities and condition. One line or a whole spreadsheet." },
+  { label: "Quote", title: "We price the lot.", body: "Availability, condition and lead time for every line, on one quote." },
+  { label: "Order", title: "You send a PO.", body: "We pick, test and pack it, under your name if you dropship." },
+  { label: "Shipped", title: "Tracking as it leaves.", body: "To you, or straight to your customer with no trace of us." },
 ];
 
 const why = [
-  { title: "Tested before it ships", body: "Refurbished units are powered on, tested and graded before they leave us.", tags: ["Tested", "Graded"] },
-  { title: "Found by part number", body: "Send the exact part number, end-of-life included. We source it, or tell you plainly that we can't.", tags: ["EOL", "Hard to find"] },
-  { title: "Shipped under your name", body: "Blind dropship and white-label packing. Your customer sees one company: yours.", tags: ["Blind", "White-label"] },
-  { title: "One quote, whole list", body: "New and refurbished, networking and compute, cables and spares, on a single quote.", tags: ["Bulk", "Mixed lists"] },
+  { title: "Tested before it ships", body: "Refurbished units are powered on, tested and graded before they leave us." },
+  { title: "Found by part number", body: "End-of-life included. We source it, or tell you plainly that we can't." },
+  { title: "Shipped under your name", body: "Blind dropship and white-label packing. Your customer sees one company: yours." },
+  { title: "One quote, whole list", body: "New and refurbished, networking and compute, cables and spares, together." },
 ];
 
 export default function Home() {
   return (
     <>
-      <Hero />
+      {/* Hero: centred claim, two actions, and the product itself as the visual. */}
+      <section data-hero aria-labelledby="hero-title" className="glow-top relative pb-24 pt-40 text-ink md:pb-32 md:pt-48">
+        <div className="shell flex flex-col items-center">
+          <SectionHeading
+            as="h1"
+            size="hero"
+            id="hero-title"
+            eyebrow="New and certified refurbished"
+            lead="Networking, servers, components and optics, found by part number and shipped to your customer under your name."
+          >
+            IT hardware, sourced and shipped <em>under your name.</em>
+          </SectionHeading>
+          <Reveal index={3} className="mt-8 flex flex-wrap justify-center gap-4">
+            <Button href="/contact" variant="primary">
+              Get a quote
+            </Button>
+            <Button href="/dropshipping">Start dropshipping</Button>
+          </Reveal>
+          <Reveal index={4} className="mt-16 w-full max-w-[52rem] md:mt-24">
+            <HeroConsole />
+          </Reveal>
+        </div>
+      </section>
 
-      <Section board="light" aria-labelledby="supply">
-        <SectionHeading
-          index="01"
-          label="What we supply"
-          id="supply"
-          lead="Networking, compute, parts and optics. New and certified refurbished, matched to the exact part number you send."
-        >
-          Hardware for every rack, <em>found by part number.</em>
+      {/* Brands: placeholders until the client supplies logos. */}
+      <section aria-label="Brands we source" className="border-y border-mist bg-paper py-12">
+        <div className="shell flex flex-col items-center gap-6">
+          <p className="font-mono text-mono-label uppercase text-ash">Part numbers from the makers you already run</p>
+          <ul className="grid w-full grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6" aria-label="Brand logos (placeholders)">
+            {Array.from({ length: 6 }, (_, i) => (
+              <li key={i} className="grid h-12 place-items-center rounded-full border border-dashed border-mist font-mono text-mono-tag uppercase text-ash">
+                [TODO: logo {i + 1}]
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <Section aria-labelledby="supply">
+        <SectionHeading id="supply" eyebrow="What we supply" lead="New and certified refurbished, matched to the exact part number you send.">
+          Hardware for every rack, <em>by part number.</em>
         </SectionHeading>
-        <ul className="mt-14 grid gap-x-4 gap-y-12 md:mt-16 md:grid-cols-2 lg:grid-cols-3 lg:gap-x-8">
+        <ul className="mt-16 grid gap-x-4 gap-y-12 md:grid-cols-2 lg:grid-cols-3 lg:gap-x-8">
           {categories.map((c, i) => (
             <Reveal as="li" key={c.id} index={i % 3}>
               <WorkCard href={c.href} art={<CategoryArt id={c.id} />} badge={c.badge} title={c.title} meta={c.meta} />
@@ -53,98 +78,62 @@ export default function Home() {
         </ul>
       </Section>
 
-      <Section board="dark" aria-labelledby="dropship" className="pcb-grid">
-        <SectionHeading
-          index="02"
-          label="Dropshipping"
-          id="dropship"
-          lead="We pick, pack and ship to your customer under your name. Ours appears nowhere: not on the label, the slip or the box."
-        >
-          Your brand on the box. <em>Ours nowhere.</em>
-        </SectionHeading>
-        <div className="mt-14 grid gap-12 md:mt-16 lg:grid-cols-12 lg:gap-8 [&>*]:min-w-0">
-          <div className="lg:col-span-6">
-            <ol className="border-t border-mist">
-              {dropship.map((d, i) => (
-                <Reveal as="li" key={d.title} index={i} className="grid grid-cols-[2rem_1fr] gap-x-4 border-b border-mist py-6">
-                  <span className="font-mono text-mono-label text-signal">{String(i + 1).padStart(2, "0")}</span>
-                  <div>
-                    <h3 className="font-display text-title">{d.title}</h3>
-                    <p className="mt-2 max-w-[44ch] text-body-s text-graphite">{d.body}</p>
-                  </div>
-                </Reveal>
-              ))}
-            </ol>
-            <div className="mt-8">
-              <Button href="/dropshipping#label-maker">Try the label maker</Button>
-            </div>
+      {/* Dropshipping: the feature, with the label maker working beside it. */}
+      <Section aria-labelledby="dropship" className="pt-0 md:pt-0">
+        <div className="grid items-center gap-12 rounded-2xl bg-fog p-6 md:p-12 lg:grid-cols-2 lg:gap-16 [&>*]:min-w-0">
+          <div className="flex flex-col items-start gap-6">
+            <span className="pill-8 pill-border inline-flex items-center border-mist bg-paper font-mono text-mono-tag uppercase text-graphite">Dropshipping</span>
+            <h2 id="dropship" className="max-w-[18ch] text-balance font-display text-display-m [&_em]:not-italic [&_em]:text-signal">
+              Your brand on the box. <em>Ours nowhere.</em>
+            </h2>
+            <p className="max-w-[44ch] text-body-l text-graphite">
+              We pick, pack and ship to your customer with your name on the label and the slip. Type your company name and see it.
+            </p>
+            <Button href="/dropshipping">See how it works</Button>
           </div>
-          <Reveal index={1} className="lg:col-span-6">
-            <div className="card-hairline p-6 md:p-8">
-              <LabelMaker variant="teaser" />
-            </div>
-          </Reveal>
-        </div>
-      </Section>
-
-      <Section board="light" aria-labelledby="transit">
-        <SectionHeading index="03" label="Order in transit" id="transit" lead="One thread from the first part number to the tracking number, with a person on it the whole way.">
-          From inquiry to <em>shipped</em>, in four stops.
-        </SectionHeading>
-        <div className="mt-14 md:mt-16 lg:grid lg:grid-cols-12 lg:gap-8">
-          <div className="lg:col-span-7 lg:col-start-5">
-            <Timeline stops={transit} trace />
+          <div className="rounded-xl bg-paper p-4 md:p-8">
+            <LabelMaker variant="teaser" />
           </div>
         </div>
       </Section>
 
-      <Section board="dark" aria-labelledby="why" className="pcb-grid">
-        <SectionHeading index="04" label="Why us" id="why" lead="Fewer suppliers to chase, fewer surprises when the box arrives.">
+      <Section aria-labelledby="transit" tone="fog">
+        <SectionHeading id="transit" eyebrow="How it works" lead="One thread from the first part number to the tracking number.">
+          From inquiry to <em>shipped</em>, in four steps.
+        </SectionHeading>
+        <div className="mt-16">
+          <Steps steps={transit} />
+        </div>
+      </Section>
+
+      <Section aria-labelledby="why">
+        <SectionHeading id="why" eyebrow="Why us" lead="Fewer suppliers to chase, fewer surprises when the box arrives.">
           One supplier for the <em>whole list.</em>
         </SectionHeading>
-        <ul className="mt-14 grid gap-4 md:mt-16 md:grid-cols-2 lg:grid-cols-4">
+        <ul className="mt-16 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           {why.map((w, i) => (
             <Reveal as="li" key={w.title} index={i}>
-              <Card index={String(i + 1).padStart(2, "0")} title={w.title} tags={w.tags}>
-                {w.body}
-              </Card>
+              <Card title={w.title}>{w.body}</Card>
             </Reveal>
           ))}
         </ul>
       </Section>
 
-      <Section board="light" aria-labelledby="brands">
-        <SectionHeading index="05" label="Brands" id="brands" lead="The brands we source go here once confirmed. Until then, these frames are placeholders.">
-          The makers you already run, <em>sourced to the part.</em>
-        </SectionHeading>
-        <ul className="mt-14 grid grid-cols-2 gap-4 md:mt-16 md:grid-cols-3 lg:grid-cols-6" aria-label="Brand logos (placeholders)">
-          {Array.from({ length: 6 }, (_, i) => (
-            <li key={i} className="card-hairline grid h-24 place-items-center px-4 text-center font-mono text-mono-tag uppercase text-ash">
-              [TODO: brand logo {i + 1}]
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      <Section board="dark" aria-labelledby="quote" className="pcb-grid">
-        <SectionHeading
-          index="06"
-          label="Get a quote"
-          id="quote"
-          size="xl"
-          lead="Paste the part numbers, add quantities and condition, and we reply with one quote for the lot."
-        >
-          Send us the <em>part list.</em>
-        </SectionHeading>
-        <Reveal index={3} className="mt-12 flex flex-wrap gap-4">
-          <Button href="/contact" variant="primary" size="xl">
-            Get a quote
-          </Button>
-          <Button href="/products" size="xl">
-            Browse products
-          </Button>
-        </Reveal>
-      </Section>
+      <section aria-labelledby="quote" className="glow-bottom py-24 text-ink md:py-40">
+        <div className="shell flex flex-col items-center">
+          <SectionHeading id="quote" lead="Paste the part numbers, add quantities and condition, and we reply with one quote for the lot.">
+            Send us the <em>part list.</em>
+          </SectionHeading>
+          <Reveal index={3} className="mt-8 flex flex-wrap justify-center gap-4">
+            <Button href="/contact" variant="primary" size="lg">
+              Get a quote
+            </Button>
+            <Button href="/products" size="lg">
+              Browse products
+            </Button>
+          </Reveal>
+        </div>
+      </section>
     </>
   );
 }

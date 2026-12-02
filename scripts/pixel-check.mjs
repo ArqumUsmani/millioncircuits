@@ -11,10 +11,9 @@
 //   · every pill's padding by geometry and every end icon's centre h/2 from its end
 //     (the rounded-geometry skill's verify.js)
 //   · corner badge insets of 8 (when the page has badges)
-//   · the Signal Path: spine through every node's centre, node level with its "(NN)"
 //   · Menu and Close land on the same pixel (phones)
 //   · contrast of every text pair on both sides of the board, plus a sweep of real text
-// and, once: reduced motion (trace lit, no progress bar), the lights switch, keyboard focus.
+// and, once: the flows (catalogue, console, hero console, label maker, quote form), reduced motion, keyboard focus.
 import { chromium } from "playwright";
 import { mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
@@ -75,7 +74,7 @@ for (const route of PATHS) {
     await page.waitForTimeout(700);
     const nav = await page.evaluate(() => {
       const bar = document.querySelector('nav[aria-label="Main"]').getBoundingClientRect();
-      const disc = document.querySelector('nav[aria-label="Main"] a > span[aria-hidden]').getBoundingClientRect();
+      const logo = document.querySelector('nav[aria-label="Main"] a img').getBoundingClientRect();
       const ends = [...document.querySelectorAll('nav[aria-label="Main"] > div:last-child > *')]
         .map((e) => ({ r: e.getBoundingClientRect(), vis: getComputedStyle(e).display !== "none" && getComputedStyle(e).visibility !== "hidden" }))
         .filter((e) => e.vis)
@@ -83,9 +82,9 @@ for (const route of PATHS) {
       const end = ends[ends.length - 1] ?? null;
       return {
         h: bar.height,
-        discD: disc.height,
-        discCx: disc.left + disc.width / 2 - bar.left,
-        discCy: disc.top + disc.height / 2 - bar.top,
+        logoH: logo.height,
+        logoLeft: logo.left - bar.left,
+        logoCy: logo.top + logo.height / 2 - bar.top,
         endH: end?.height,
         endTop: end && end.top - bar.top,
         endBottom: end && bar.bottom - end.bottom,
@@ -93,7 +92,7 @@ for (const route of PATHS) {
       };
     });
     check(near(nav.h, 66), `${tag} nav bar 66px (got ${nav.h})`);
-    check(nav.discD === 32 && near(nav.discCx, nav.h / 2) && near(nav.discCy, nav.h / 2), `${tag} logo disc 32px, concentric with the bar's start (centre ${nav.discCx.toFixed(1)}, ${nav.discCy.toFixed(1)}; want ${nav.h / 2})`);
+    check(near(nav.logoH, 32) && near(nav.logoLeft, 17) && near(nav.logoCy, nav.h / 2), `${tag} logo 32px tall, 16 + 1px in from the start, centred (${nav.logoLeft.toFixed(1)}, ${nav.logoCy.toFixed(1)})`);
     if (nav.endH === undefined) notes.push(`n/a  ${tag} no end control in the bar on this page`);
     else check(nav.endH === 48 && near(nav.endTop, 9) && near(nav.endBottom, 9) && near(nav.endRight, 9), `${tag} end control 48px, 8 + 1px border from top/bottom/end (${nav.endTop}/${nav.endBottom}/${nav.endRight})`);
     await page.evaluate(() => window.scrollTo(0, 0));
@@ -142,82 +141,6 @@ for (const route of PATHS) {
     if (badges.length) check(badges.every((b) => near(b.left, 8) && near(b.top, 8)), `${tag} ${badges.length} corner badges inset 8`);
     else notes.push(`n/a  ${tag} no corner badges on this page yet`);
 
-    /* The Signal Path */
-    if (width >= 768) {
-      const trace = await page.evaluate(() => {
-        const svg = document.querySelector("svg.trace");
-        if (!svg || !svg.getClientRects().length) return null;
-        const base = svg.querySelector("path.trace-base");
-        if (!base) return null;
-        const spine = base.getAttribute("d");
-        // The gutter: the spine's last point (it may start at the hero mark's pad).
-        const pts = [...spine.matchAll(/([\d.]+) ([\d.]+)/g)];
-        const sx = parseFloat(pts[pts.length - 1][1]);
-        const sr = svg.getBoundingClientRect();
-        return {
-          sx,
-          nodes: [...svg.querySelectorAll("[data-node]")].map((g, i) => {
-            const c = g.querySelector("circle.trace-node");
-            const idx = document.querySelectorAll("[data-trace-node]")[i].getBoundingClientRect();
-            return { cx: +c.getAttribute("cx"), cy: +c.getAttribute("cy") + sr.top, textCy: idx.top + idx.height / 2 };
-          }),
-        };
-      });
-      check(!!trace && trace.nodes.length > 0, `${tag} trace drawn with ${trace?.nodes.length ?? 0} nodes`);
-      if (width >= 1024 && (await page.locator("[data-trace-origin]").count())) {
-        const o = await page.evaluate(() => {
-          const d = document.querySelector("svg.trace path.trace-base").getAttribute("d");
-          const m = /^M([\d.]+) ([\d.]+)/.exec(d);
-          const pad = document.querySelector("[data-trace-origin]").getBoundingClientRect();
-          const svg = document.querySelector("svg.trace").getBoundingClientRect();
-          return { x: +m[1] + svg.left, y: +m[2] + svg.top, px: pad.left, py: pad.top };
-        });
-        check(near(o.x, o.px, 1) && near(o.y, o.py, 1), `${tag} the page trace leaves from the M mark's pad (${o.x.toFixed(1)},${o.y.toFixed(1)})`);
-      }
-      if (trace) {
-        check(trace.nodes.every((n) => n.cx === trace.sx), `${tag} spine runs through every node centre (x ${trace.sx})`);
-        check(trace.nodes.every((n) => near(n.cy, n.textCy, 1)), `${tag} nodes level with their "(NN)" line (${trace.nodes.map((n) => (n.cy - n.textCy).toFixed(1)).join(", ")})`);
-      }
-    }
-
-    /* Hero: fits one screen; the name fills the content width */
-    const hero = await page.evaluate(() => {
-      const h = document.querySelector("[data-hero]");
-      if (!h) return null;
-      const shell = h.querySelector(".hero-shell").getBoundingClientRect();
-      const words = [...h.querySelectorAll("h1 .boot-rise")].map((w) => w.getBoundingClientRect());
-      const range = document.createRange();
-      const ink = [...h.querySelectorAll("h1 .boot-rise")].map((w) => {
-        range.selectNodeContents(w);
-        return range.getBoundingClientRect();
-      });
-      const actions = h.querySelector(".boot-rise.flex").getBoundingClientRect();
-      return {
-        hH: h.getBoundingClientRect().height,
-        vh: window.innerHeight,
-        left: shell.left,
-        right: shell.right,
-        w: shell.width,
-        first: ink[0],
-        last: ink[ink.length - 1],
-        stacked: words[0].top !== words[1].top,
-        actionsBottom: actions.bottom,
-        fs: parseFloat(getComputedStyle(h.querySelector("h1")).fontSize),
-        // The stacked layout's height bound (globals.css): min(23vh, (100svh − 25rem) / 3.2).
-        hBound: Math.min(window.innerHeight * 0.23, (window.innerHeight - 400) / 3.2),
-      };
-    });
-    if (hero) {
-      check(near(hero.hH, hero.vh, 1) && hero.actionsBottom <= hero.vh, `${tag} hero fits one screen (${hero.hH}px of ${hero.vh}, actions end at ${hero.actionsBottom.toFixed(0)})`);
-      if (hero.stacked)
-        check(
-          hero.last.right <= hero.right + 1 && (hero.last.width >= hero.w * 0.9 || near(hero.fs, hero.hBound, 1)),
-          `${tag} stacked name: "Circuits" fills the width, or the screen height bounds it (${hero.last.width.toFixed(0)} of ${hero.w.toFixed(0)}px at ${hero.fs.toFixed(0)}px, height bound ${hero.hBound.toFixed(0)})`,
-        );
-      else
-        check(hero.first.left >= hero.left - 1 && hero.last.right <= hero.right + 1 && hero.last.right >= hero.right - hero.fs * 0.25, `${tag} one-row name fills the width (${hero.first.left.toFixed(0)}–${hero.last.right.toFixed(0)} in ${hero.left.toFixed(0)}–${hero.right.toFixed(0)} at ${hero.fs.toFixed(0)}px)`);
-    }
-
     /* Timeline: spine through the dot centres; each dot level with its first line */
     const tl = await page.evaluate(() => {
       const ol = document.querySelector("ol:has([data-dot])");
@@ -253,12 +176,6 @@ for (const route of PATHS) {
     });
     const oneLine = form.fields.filter((f) => f.tag !== "TEXTAREA");
     if (oneLine.length) check(oneLine.every((f) => near(f.h, 56)), `${tag} ${oneLine.length} fields are 56px (${[...new Set(oneLine.map((f) => f.h))]})`);
-    if (form.spine && form.dots.length) {
-      const first = form.dots[0];
-      const last = form.dots[form.dots.length - 1];
-      check(form.dots.every((d) => near(d.cx, form.spine.x)), `${tag} form spine through all ${form.dots.length} dot centres (x ${form.spine.x})`);
-      check(near(form.spine.top, first.cy) && near(form.spine.bottom, last.cy), `${tag} form spine runs first dot centre → last dot centre`);
-    }
 
     /* Below 1024 the bar's end holds Menu only (the quote lives in the menu); from 1024, no Menu. */
     const ends = await page.evaluate(() =>
@@ -306,7 +223,7 @@ for (const route of PATHS) {
       };
       const over = (fg, bg) => [0, 1, 2].map((i) => fg[i] * fg[3] + bg[i] * (1 - fg[3]));
       const tokens = {};
-      for (const side of ["light", "dark"]) {
+      for (const side of ["light"]) {
         const p = document.createElement("div");
         p.dataset.board = side;
         document.body.append(p);
@@ -388,47 +305,6 @@ for (const route of PATHS) {
   }
 }
 
-/* Boot: once per session; hands over to the PNG; LCP text visible by ~1s */
-{
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-  const page = await ctx.newPage();
-  await page.goto(URL + "/", { waitUntil: "commit" });
-  const t0 = Date.now();
-  await page.waitForSelector("h1");
-  await page.waitForTimeout(Math.max(0, 450 - (Date.now() - t0)));
-  const early = await page.evaluate(() => ({
-    boot: document.documentElement.classList.contains("boot"),
-    overlay: +getComputedStyle(document.querySelector(".mark-trace")).opacity,
-    name: +getComputedStyle(document.querySelector("h1 .boot-rise")).opacity,
-  }));
-  check(early.boot && early.overlay > 0.5 && early.name > 0 && early.name < 0.2, `boot: at ~0.45s traces are drawing; the name is a faint etching, not yet risen (${early.name})`);
-  await page.waitForTimeout(2200);
-  const late = await page.evaluate(() => ({
-    boot: document.documentElement.classList.contains("boot"),
-    overlay: +getComputedStyle(document.querySelector(".mark-trace")).opacity,
-    png: +getComputedStyle(document.querySelector(".mark-png")).opacity,
-    name: [...document.querySelectorAll("[data-hero] .boot-rise")].every((e) => +getComputedStyle(e).opacity === 1),
-    lit: document.querySelector("svg.trace .trace-lit")?.style.strokeDasharray ?? "",
-  }));
-  check(!late.boot && late.overlay === 0 && late.png === 1 && late.name, `boot: done by ~2.6s, the PNG carries the mark, everything visible`);
-  check(/[1-9]/.test(late.lit), `boot: the current has run out of the mark into the page trace (${late.lit})`);
-  await page.reload({ waitUntil: "load" });
-  const again = await page.evaluate(() => document.documentElement.classList.contains("boot"));
-  check(!again, `boot: runs once per session (not again on reload)`);
-  // Cursor: a solder point that becomes a label over a card.
-  const card = page.locator("[data-cursor]").first();
-  await card.scrollIntoViewIfNeeded();
-  const box = await card.boundingBox();
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 3, { steps: 4 });
-  await page.waitForTimeout(400);
-  const cur = await page.evaluate(() => {
-    const c = document.querySelector(".cursor");
-    return c ? { label: c.hasAttribute("data-label"), text: c.querySelector(".cursor-label").textContent } : null;
-  });
-  check(!!cur && cur.label && cur.text === "View", `cursor: becomes "View" over a category card`);
-  await ctx.close();
-}
-
 /* Flows: catalogue filters, copy → "Copied", add to quote → nav count, RFQ without Resend */
 {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, permissions: ["clipboard-read", "clipboard-write"] });
@@ -472,13 +348,8 @@ for (const route of PATHS) {
   check(errs.includes("name-error") && errs.includes("email-error") && focused === "name", `RFQ: inline errors, focus moves to the first (${errs.join(", ")}; focus ${focused})`);
   const describedBy = await page.locator("#email").getAttribute("aria-describedby");
   check(describedBy === "email-error", `RFQ: errors are tied to their fields with aria-describedby`);
-  const litBefore = await page.locator("form [data-lit]").count();
   await page.locator("#name").fill("Test Person");
   await page.locator("#email").fill("test@example.com");
-  await page.locator("#company").click();
-  await page.waitForTimeout(300);
-  const litAfter = await page.locator("form [data-lit]").count();
-  check(litAfter === litBefore + 2, `RFQ: each valid field lights its dot (${litBefore} → ${litAfter})`);
   if (MAIL_LOG) notes.push("n/a  RFQ: graceful failure is checked without --mail-log (mail is configured in this run)");
   else {
     await page.getByRole("button", { name: "Send quote request" }).click();
@@ -531,29 +402,29 @@ for (const route of PATHS) {
   await page.keyboard.press("Escape");
   await page.waitForTimeout(200);
   check((await page.getByRole("dialog").count()) === 0, "console: Esc closes it");
-  await page.getByRole("link", { name: "Find a part" }).click();
-  await page.waitForTimeout(400);
-  check((await page.getByRole("dialog", { name: /find a part/i }).count()) === 1 && new globalThis.URL(page.url()).pathname === "/", 'console: the hero\'s "Find a part" opens it (no navigation)');
+  await page.keyboard.press("/");
+  await page.getByRole("dialog", { name: /find a part/i }).waitFor();
   await page.keyboard.press("Escape");
   await page.waitForTimeout(100);
-  const focusBack = await page.evaluate(() => document.activeElement?.textContent?.trim());
-  check(/Find a part/i.test(focusBack ?? ""), "console: focus returns to the control that opened it");
+  check(await page.evaluate(() => document.activeElement === document.body || !document.activeElement?.closest("[role=dialog]")), "console: focus leaves the closed dialog");
 
-  /* Order in transit: a packet rides the trace; the last stop fires the arrow */
-  const ol = page.locator("ol.timeline-trace");
-  await ol.evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.62 + 150));
-  await page.waitForTimeout(500);
-  const mid = await ol.evaluate((el) => {
-    const fill = el.querySelector("[data-fill]").getBoundingClientRect();
-    const pk = el.querySelector("[data-packet]");
-    const pr = pk.getBoundingClientRect();
-    return { fillBottom: fill.bottom, packetCy: pr.top + pr.height / 2, op: getComputedStyle(pk).opacity, arrow: !!el.querySelector(".arrow-fire") };
-  });
-  check(mid.op === "1" && near(mid.packetCy, mid.fillBottom, 1) && !mid.arrow, "transit: mid-way the packet rides the head of the trace (" + mid.packetCy.toFixed(1) + " / " + mid.fillBottom.toFixed(1) + ")");
-  await ol.evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().bottom + window.scrollY));
-  await page.waitForTimeout(700);
-  const end = await ol.evaluate((el) => ({ arrow: !!el.querySelector("li:last-child .arrow-fire"), reached: el.querySelectorAll("[data-dot][data-reached]").length }));
-  check(end.arrow && end.reached === 4, "transit: the last stop fires the logo's arrow");
+  /* The hero's inline console: type, Enter adds the best match; unknown numbers can be requested. */
+  await page.evaluate(() => localStorage.clear());
+  await page.reload({ waitUntil: "load" });
+  await page.waitForTimeout(800);
+  const hero = page.locator("[data-hero] form[role=search] input");
+  await hero.fill("sfp 10g sr");
+  await page.waitForTimeout(150);
+  const firstHit = await page.locator("[data-hero] ul li").first().textContent();
+  await hero.press("Enter");
+  await page.waitForTimeout(200);
+  const status = await page.locator("[data-hero] [role=status]").textContent();
+  check(/SFP-10G-SR/.test(firstHit ?? "") && /SFP-10G-SR added\. 1 item/.test(status ?? ""), "hero console: the best match is first and Enter adds it (" + (status ?? "").trim() + ")");
+  await hero.fill("abc-777");
+  await page.waitForTimeout(150);
+  check((await page.locator("[data-hero] button", { hasText: "Request" }).count()) === 1, "hero console: an unknown number can be requested");
+  const review = await page.locator('[data-hero] a[href="/contact"]', { hasText: "Review" }).textContent();
+  check(/Review your quote \(1\)/.test(review ?? ""), "hero console: links to the quote with the count");
   await page.evaluate(() => localStorage.clear());
   await ctx.close();
 }
@@ -603,8 +474,7 @@ if (MAIL_LOG) {
   await page.getByRole("heading", { name: /Sent\./ }).waitFor({ timeout: 15000 });
   await page.waitForTimeout(200);
   const focused = await page.evaluate(() => document.activeElement?.textContent ?? "");
-  const arrow = await page.locator(".arrow-fire").count();
-  check(/Sent\./.test(focused) && arrow === 1, "RFQ: on send, the success state takes focus and the logo's arrow fires");
+  check(/Sent\./.test(focused), "RFQ: on send, the success state takes focus");
   const { readFile: rf } = await import("node:fs/promises");
   const mails = (await rf(MAIL_LOG, "utf8")).trim().split("\n").filter(Boolean).map((l) => JSON.parse(l));
   const m = mails[mails.length - 1];
@@ -615,7 +485,7 @@ if (MAIL_LOG) {
   await ctx.close();
 }
 
-/* Reduced motion: the trace shows already lit, no progress line */
+/* Reduced motion: reveals fade without rising */
 {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
   const page = await ctx.newPage();
@@ -630,22 +500,13 @@ if (MAIL_LOG) {
   });
   await page.waitForTimeout(800);
   const r = await page.evaluate(() => ({
-    nodes: [...document.querySelectorAll("svg.trace [data-node]")].map((g) => g.hasAttribute("data-lit")),
-    eyebrows: [...document.querySelectorAll("[data-trace-eyebrow]")].map((e) => e.hasAttribute("data-lit")),
-    lit: getComputedStyle(document.querySelector("svg.trace .trace-lit")).strokeDasharray,
     reveals: [...document.querySelectorAll("[data-reveal]")].every((e) => getComputedStyle(e).opacity === "1" && ["none", "matrix(1, 0, 0, 1, 0, 0)"].includes(getComputedStyle(e).transform)),
-    lenis: document.documentElement.classList.contains("lenis"),
-    boot: document.documentElement.classList.contains("boot"),
-    cursor: !!document.querySelector(".cursor"),
   }));
-  check(!r.boot && !r.cursor, `reduced motion: no boot sequence, no custom cursor`);
-  check(r.nodes.length > 0 && r.nodes.every(Boolean) && r.eyebrows.every(Boolean) && r.lit === "none", `reduced motion: trace and every node shown lit`);
   check(r.reveals, `reduced motion: reveals fade without rising; everything ends visible`);
-  check(!r.lenis, `reduced motion: no smooth scroll`);
   await ctx.close();
 }
 
-/* Lights switch persists; keyboard focus ring */
+/* Keyboard focus ring */
 {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
@@ -661,14 +522,6 @@ if (MAIL_LOG) {
   });
   check(skip.text === "Skip to content" && skip.top >= 0, `keyboard: first Tab reveals "Skip to content"`);
   check(skip.outline === "2px solid" && skip.offset === "3px", `keyboard: focus ring 2px solid, 3px offset (${skip.outline}, ${skip.offset})`);
-  const sw = page.locator('button[role="switch"]');
-  await sw.scrollIntoViewIfNeeded();
-  await sw.click();
-  await page.reload({ waitUntil: "load" });
-  await page.waitForTimeout(500);
-  const off = await page.evaluate(() => ({ attr: document.documentElement.dataset.lights, checked: document.querySelector('button[role="switch"]').getAttribute("aria-checked") }));
-  check(off.attr === "off" && off.checked === "false", `lights switch: off is remembered across reloads`);
-  await page.evaluate(() => localStorage.removeItem("mc:lights"));
   await ctx.close();
 }
 

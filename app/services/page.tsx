@@ -20,27 +20,22 @@ const services = [
   {
     title: "Procurement",
     body: "Send one bill of materials, networking, compute, parts and optics together. We source the lines and quote the lot once.",
-    tags: ["One quote", "Mixed lists"],
   },
   {
     title: "Bulk and hard-to-find sourcing",
     body: "Volume orders and end-of-life parts. Send the exact part number; we find it, or tell you plainly that we can't.",
-    tags: ["Volume", "End of life"],
   },
   {
     title: "IT asset disposition and recycling",
     body: "We take back retired hardware, clear the data and resell or recycle what is left. [TODO: data-destruction standard and certifications.]",
-    tags: ["Data clearing", "Recycling"],
   },
   {
     title: "Shipping and forwarding",
     body: "We consolidate orders and ship or forward hardware to where it is needed. [TODO: regions and export support.]",
-    tags: ["Consolidation", "Forwarding"],
   },
   {
     title: "Testing and warranty",
     body: "Refurbished units are powered on, tested and graded before they ship, and every part is covered by our warranty.",
-    tags: ["Tested", "Warranty"],
   },
 ];
 
@@ -51,8 +46,8 @@ export default function ServicesPage() {
         label="Services"
         lead="Sourcing is where we start. Around it: procurement for whole lists, disposal of what you retire, and shipping it all where it needs to go."
         extra={
-          <div className="mt-12">
-            <Button href="/contact?topic=services" variant="primary" size="lg">
+          <div className="mt-8 flex justify-center">
+            <Button href="/contact?topic=services" variant="primary">
               Talk to us
             </Button>
           </div>
@@ -61,26 +56,23 @@ export default function ServicesPage() {
         From the part number <em>to the rack.</em>
       </PageHero>
 
-      <Section board="light" aria-labelledby="services">
-        <SectionHeading index="02" label="What we do" id="services" lead="Five services, one contact. Mix them on a single order.">
+      <Section aria-labelledby="services">
+        <SectionHeading id="services" eyebrow="What we do" lead="Five services, one contact. Mix them on a single order.">
           Everything around <em>the hardware.</em>
         </SectionHeading>
-        <ul className="mt-14 grid gap-4 md:mt-16 md:grid-cols-2 lg:grid-cols-3">
-          {services.map((s, i) => (
-            <Reveal as="li" key={s.title} index={i % 3}>
-              <Card index={String(i + 1).padStart(2, "0")} title={s.title} tags={s.tags}>
-                {s.body}
-              </Card>
+        <ul className="mt-16 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {services.map((sv, i) => (
+            <Reveal as="li" key={sv.title} index={i % 3}>
+              <Card title={sv.title}>{sv.body}</Card>
             </Reveal>
           ))}
           <Reveal as="li" index={2}>
-            <div className="grid h-full content-between gap-8 rounded-xl border border-dashed border-line-strong p-6 md:p-8">
+            <div className="flex h-full flex-col items-start justify-between gap-8 rounded-xl border border-dashed border-line-strong p-6 md:p-8">
               <div>
-                <p className="font-mono text-mono-label text-ash">06</p>
-                <h3 className="mt-8 font-display text-title-l">Something else?</h3>
+                <h3 className="font-display text-title">Something else?</h3>
                 <p className="mt-4 text-body-s text-graphite">If it moves through a rack, ask. We will say plainly if it is not something we do.</p>
               </div>
-              <Link href="/contact?topic=services" prefetch={false} className="link-trace self-start font-mono text-mono-label uppercase text-ink">
+              <Link href="/contact?topic=services" prefetch={false} className="link-trace font-mono text-mono-label uppercase text-ink">
                 Ask us →
               </Link>
             </div>
@@ -88,16 +80,18 @@ export default function ServicesPage() {
         </ul>
       </Section>
 
-      <Section board="dark" aria-labelledby="warranty" className="pcb-grid">
-        <SectionHeading index="03" label="Warranty" id="warranty" lead="What is covered, for how long, and how returns work, in plain words.">
-          Tested before it ships. <em>Covered after.</em>
-        </SectionHeading>
-        <Reveal index={3} className="mt-12 flex flex-wrap gap-4">
-          <Button href="/legal/warranty" size="lg">
-            Read the warranty
-          </Button>
-        </Reveal>
-      </Section>
+      <section aria-labelledby="warranty" className="glow-bottom py-24 text-ink md:py-40">
+        <div className="shell flex flex-col items-center">
+          <SectionHeading id="warranty" eyebrow="Warranty" lead="What is covered, for how long, and how returns work, in plain words.">
+            Tested before it ships. <em>Covered after.</em>
+          </SectionHeading>
+          <Reveal index={3} className="mt-8 flex justify-center">
+            <Button href="/legal/warranty" size="lg">
+              Read the warranty
+            </Button>
+          </Reveal>
+        </div>
+      </section>
     </>
   );
 }

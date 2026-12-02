@@ -158,7 +158,7 @@ export function Catalogue() {
         {catalogue.sample && (
           <p className="pill-8 pill-border pill-icon-start inline-flex items-center gap-2 whitespace-nowrap border-mist font-mono text-mono-tag uppercase text-ash [--pill-icon:6px]">
             <span aria-hidden className="size-1.5 flex-none rounded-full bg-ash" />
-            Stock shown is sample data
+            Sample stock data
           </p>
         )}
       </div>

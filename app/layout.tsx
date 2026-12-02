@@ -1,11 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Inter, Montserrat } from "next/font/google";
 import { ConsoleTrigger } from "@/components/console/ConsoleTrigger";
-import { Cursor } from "@/components/Cursor";
 import { Footer } from "@/components/Footer";
 import { NavBar } from "@/components/NavBar";
-import { SmoothScroll } from "@/components/SmoothScroll";
-import { Trace } from "@/components/Trace";
 import { site } from "@/data/site";
 import "./globals.css";
 
@@ -39,20 +36,14 @@ const orgLd = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#061a33",
-  colorScheme: "light dark",
+  themeColor: "#ffffff",
+  colorScheme: "light",
 };
-
-// Before paint: mark JS as running (reveals may hide content only then), apply the
-// board-lights choice so the lights never flash on for visitors who switched them off,
-// and boot the board once per session (not under reduced motion).
-const bootScript = `(function(d){d.classList.add("js");try{d.dataset.lights=localStorage.getItem("mc:lights")==="false"?"off":"on";if(!sessionStorage.getItem("mc:booted")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){d.classList.add("boot");sessionStorage.setItem("mc:booted","1")}}catch(e){}})(document.documentElement)`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${montserrat.variable} ${inter.variable} ${geistMono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${montserrat.variable} ${inter.variable} ${geistMono.variable}`}>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgLd) }} />
       </head>
       <body>
@@ -67,11 +58,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main id="main" tabIndex={-1} className="outline-none">
             {children}
           </main>
-          <Trace />
         </div>
         <Footer />
-        <SmoothScroll />
-        <Cursor />
         <ConsoleTrigger />
       </body>
     </html>

@@ -9,18 +9,14 @@ import { lockScroll } from "@/lib/motion";
 import { quoteCount, useQuote } from "@/lib/store";
 import { buttonClass } from "./Button";
 import { Icon } from "./Icon";
-import { LogoDisc } from "./Logo";
-import type { Board } from "./Section";
+import { Logo } from "./Logo";
 
 /*
-  Floating pill NavBar (system anatomy).
+  Floating pill NavBar (system anatomy), light.
   Geometry: 48px control + 8px gaps top/bottom/end + 2 × 1px border = 66px bar.
-  The 32px logo disc sits concentric at the start: (66 − 32)/2 − 1 = 16px.
+  The full logo, 32px tall, sits 16px in from the start, centred vertically.
   It sits 16px from the viewport edge on phones, 24px from tablet up.
-  The bar takes the side of the board it is floating over (light or dark).
 */
-
-const NAV_Y = 49; // vertical centre of the bar on phones (16 + 66/2); inside the bar at every size
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
@@ -30,22 +26,15 @@ export function NavBar() {
   const count = quoteCount(items);
 
   const [condensed, setCondensed] = useState(false);
-  const [board, setBoard] = useState<Board>("light");
   const [heroVisible, setHeroVisible] = useState(false);
   const [open, setOpen] = useState(false);
 
-  /* Scroll state: condensed after the first few pixels; board = section under the bar. */
+  /* Condensed (bordered, blurred) once the page scrolls. */
   useEffect(() => {
     let raf = 0;
     const measure = () => {
       raf = 0;
       setCondensed(window.scrollY > 8);
-      let side: Board = "light";
-      for (const el of document.querySelectorAll<HTMLElement>("main [data-board], body > footer[data-board]")) {
-        const r = el.getBoundingClientRect();
-        if (r.top <= NAV_Y && r.bottom > NAV_Y) side = el.dataset.board as Board;
-      }
-      setBoard(side);
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(measure);
@@ -116,34 +105,25 @@ export function NavBar() {
     return () => window.removeEventListener("resize", measure);
   }, [pathname]);
 
-  const side: Board = open ? "light" : board;
   // The contact page is the quote form: its submit is the primary there.
   const showQuote = !heroVisible && pathname !== "/contact";
   const quoteLabel = count > 0 ? `Get a quote, ${count} item${count === 1 ? "" : "s"} in your list` : "Get a quote";
 
   return (
     <>
-      <header data-board={side} className="pointer-events-none fixed inset-x-4 top-4 z-50 md:inset-x-6 md:top-6">
+      <header className="pointer-events-none fixed inset-x-4 top-4 z-50 md:inset-x-6 md:top-6">
         <nav
           aria-label="Main"
           className={cn(
             "chrome-glass pointer-events-auto mx-auto grid h-[calc(3rem+1rem+2px)] max-w-page grid-cols-[1fr_auto] items-center gap-6 rounded-full border p-2 ps-4 lg:grid-cols-[1fr_auto_1fr]",
             "transition-[background-color,border-color,box-shadow] duration-300",
             condensed || open
-              ? "border-mist bg-paper/75 shadow-float backdrop-blur-xl backdrop-saturate-150"
+              ? "border-mist bg-paper/80 shadow-float backdrop-blur-xl backdrop-saturate-150"
               : "border-transparent bg-transparent shadow-none",
           )}
         >
-          <Link href="/" className="flex min-w-0 items-center gap-2 justify-self-start rounded-full" aria-label="Million Circuits, home">
-            <LogoDisc />
-            <span
-              className={cn(
-                "truncate font-display text-body font-semibold tracking-[-0.01em] transition-opacity duration-300",
-                condensed && !open && "opacity-0",
-              )}
-            >
-              {site.name}
-            </span>
+          <Link href="/" className="flex min-w-0 items-center justify-self-start rounded-sm" aria-label="Million Circuits, home">
+            <Logo height={32} eager nav />
           </Link>
 
           <ul ref={linksRef} className="relative hidden items-center gap-1 lg:flex">
@@ -216,7 +196,6 @@ export function NavBar() {
       <div
         ref={menuRef}
         id="site-menu"
-        data-board="light"
         role="dialog"
         aria-modal="true"
         aria-label="Menu"

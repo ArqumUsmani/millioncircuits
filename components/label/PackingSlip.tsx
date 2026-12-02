@@ -12,8 +12,8 @@ const LINES = [
 
 export function PackingSlip({ brand, logo }: { brand: string; logo: string | null }) {
   return (
-    <figure className="m-0">
-      <div aria-hidden className="mx-auto grid aspect-[1/1.41] w-full max-w-[360px] grid-rows-[auto_auto_1fr_auto] border border-[#061a33] bg-white p-4 font-sans text-[#061a33] shadow-bubble">
+    <figure className="@container m-0 min-w-0">
+      <div aria-hidden className="mx-auto grid aspect-[1/1.41] w-full max-w-[360px] grid-cols-[minmax(0,1fr)] grid-rows-[auto_auto_1fr_auto] border border-[#061a33] bg-white p-4 font-sans @max-[18rem]:p-2 text-[#061a33] shadow-bubble">
         <div className="flex items-center gap-4 border-b border-[#061a33] pb-4">
           <BrandMark brand={brand} logo={logo} />
           <div className="min-w-0 flex-1">

@@ -36,7 +36,7 @@ export default async function LegalPage({ params }: { params: Promise<Params> })
         <em>{doc.em}</em>
       </PageHero>
 
-      <Section board="light" aria-label={doc.label}>
+      <Section aria-label={doc.label}>
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-8">
           <nav aria-label="Legal pages" className="lg:col-span-3">
             <ul className="grid gap-2 lg:sticky lg:top-32">

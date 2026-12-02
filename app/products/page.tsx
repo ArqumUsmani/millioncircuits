@@ -20,8 +20,8 @@ export default function ProductsPage() {
       >
         Every part, <em>by its number.</em>
       </PageHero>
-      <Section board="light" aria-labelledby="catalogue">
-        <SectionHeading index="02" label="Catalogue" id="catalogue">
+      <Section aria-labelledby="catalogue">
+        <SectionHeading eyebrow="Catalogue" id="catalogue">
           Filter, copy, <em>add to quote.</em>
         </SectionHeading>
         <div className="mt-14 md:mt-16">

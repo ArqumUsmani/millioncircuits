@@ -52,7 +52,7 @@ export function LabelMaker({ variant = "full" }: { variant?: "full" | "teaser" }
   };
 
   const controls = (
-    <div className="grid content-start gap-8">
+    <div className="grid min-w-0 content-start gap-8">
       <Field
         id={`${id}-brand`}
         label="Your company name"
@@ -117,7 +117,7 @@ export function LabelMaker({ variant = "full" }: { variant?: "full" | "teaser" }
 
   if (variant === "teaser")
     return (
-      <div className="grid gap-8">
+      <div className="grid gap-8 [&>*]:min-w-0">
         {controls}
         <div key={theirs ? "theirs" : "ours"} className="label-swap">
           <ShippingLabel brand={brand} logo={mark} />
@@ -126,9 +126,9 @@ export function LabelMaker({ variant = "full" }: { variant?: "full" | "teaser" }
     );
 
   return (
-    <div className="grid gap-12 lg:grid-cols-12 lg:gap-8">
+    <div className="grid gap-12 lg:grid-cols-12 lg:gap-8 [&>*]:min-w-0">
       <div className="lg:col-span-4">{controls}</div>
-      <div className="grid gap-8 md:grid-cols-2 lg:col-span-8">
+      <div className="grid gap-8 md:grid-cols-2 lg:col-span-8 [&>*]:min-w-0">
         <div key={theirs ? "l-theirs" : "l-ours"} className="label-swap">
           <ShippingLabel brand={brand} logo={mark} />
         </div>

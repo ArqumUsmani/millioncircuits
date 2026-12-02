@@ -9,7 +9,7 @@ import { Reveal } from "@/components/Reveal";
 import { Section } from "@/components/Section";
 import { SectionHeading } from "@/components/SectionHeading";
 import { LabelMaker } from "@/components/label/LabelMaker";
-import { Timeline, type Stop } from "@/components/Timeline";
+import { Steps, type Step } from "@/components/Steps";
 
 export const metadata: Metadata = pageMeta({
   title: "Dropshipping",
@@ -21,21 +21,18 @@ const features = [
   {
     title: "Blind dropship",
     body: "We ship straight to your customer. The label, the slip and the box carry your name and return address. Ours appears nowhere.",
-    tags: ["No supplier marks", "Your return address"],
   },
   {
     title: "White-label packing",
     body: "Your logo and order reference on the packing slip, in plain outer boxes. It looks like it left your warehouse.",
-    tags: ["Your packing slip", "Plain boxes"],
   },
   {
     title: "Real-time inventory",
     body: "See stock and condition before you quote your own customer, so you never sell a part we can't ship.",
-    tags: ["Stock", "Condition"],
   },
 ];
 
-const onboarding: Stop[] = [
+const onboarding: Step[] = [
   { label: "Apply", title: "Tell us about your store.", body: "What you sell, who you sell it to and roughly how many orders you expect." },
   { label: "Brand", title: "Send your brand.", body: "Logo, return address and packing-slip wording. We set up your label and slip once." },
   { label: "Inventory", title: "Get the stock list.", body: "Live stock and condition for the parts you sell, so your quotes hold." },
@@ -79,75 +76,71 @@ export default function DropshippingPage() {
         label="Dropshipping"
         lead="You sell the hardware. We pick, test, pack and ship it to your customer, as you."
         extra={
-          <div className="mt-12 flex flex-wrap gap-4">
-            <Button href="/contact?topic=dropshipping" variant="primary" size="lg">
+          <div className="mt-8 flex flex-wrap justify-center gap-4">
+            <Button href="/contact?topic=dropshipping" variant="primary">
               Start dropshipping
             </Button>
-            <Button href="#label-maker" size="lg">
-              See your label
-            </Button>
+            <Button href="#label-maker">See your label</Button>
           </div>
         }
       >
         Sell the hardware. <em>We ship it as you.</em>
       </PageHero>
 
-      <Section board="light" aria-labelledby="how">
-        <SectionHeading index="02" label="How it works" id="how" lead="Three things, set up once, then on every order.">
+      <Section aria-labelledby="how">
+        <SectionHeading id="how" eyebrow="How it works" lead="Three things, set up once, then on every order.">
           Your name on everything <em>that leaves us.</em>
         </SectionHeading>
-        <ul className="mt-14 grid gap-4 md:mt-16 md:grid-cols-3">
+        <ul className="mt-16 grid gap-4 md:grid-cols-3">
           {features.map((f, i) => (
             <Reveal as="li" key={f.title} index={i}>
-              <Card index={String(i + 1).padStart(2, "0")} title={f.title} tags={f.tags}>
-                {f.body}
-              </Card>
+              <Card title={f.title}>{f.body}</Card>
             </Reveal>
           ))}
         </ul>
       </Section>
 
-      <Section board="dark" aria-labelledby="label-maker-title" className="pcb-grid" id="label-maker">
-        <SectionHeading index="03" label="Label maker" id="label-maker-title" lead="Type your company name and add your logo. The label and slip rewrite with your brand, and we disappear from them.">
-          See your parcel <em>before it ships.</em>
-        </SectionHeading>
-        <div className="card-hairline mt-14 p-6 md:mt-16 md:p-8">
-          <LabelMaker />
+      <Section aria-labelledby="label-maker-title" id="label-maker" className="pt-0 md:pt-0">
+        <div className="rounded-2xl bg-fog p-6 md:p-12">
+          <SectionHeading id="label-maker-title" eyebrow="Label maker" lead="Type your company name and add your logo. The label and slip rewrite with your brand, and we disappear from them.">
+            See your parcel <em>before it ships.</em>
+          </SectionHeading>
+          <div className="mt-12 rounded-xl bg-paper p-6 md:p-8">
+            <LabelMaker />
+          </div>
         </div>
       </Section>
 
-      <Section board="light" aria-labelledby="onboarding">
-        <SectionHeading index="04" label="Onboarding" id="onboarding" lead="From first message to first parcel, in five steps.">
+      <Section aria-labelledby="onboarding" tone="fog">
+        <SectionHeading id="onboarding" eyebrow="Onboarding" lead="From first message to first parcel, in five steps.">
           Set up once, <em>ship on every order.</em>
         </SectionHeading>
-        <div className="mt-14 md:mt-16 lg:grid lg:grid-cols-12 lg:gap-8">
-          <div className="lg:col-span-7 lg:col-start-5">
-            <Timeline stops={onboarding} />
-          </div>
+        <div className="mt-16">
+          <Steps steps={onboarding} />
         </div>
       </Section>
 
-      <Section board="dark" aria-labelledby="faq" className="pcb-grid">
-        <SectionHeading index="05" label="Questions" id="faq">
+      <Section aria-labelledby="faq">
+        <SectionHeading id="faq" eyebrow="Questions">
           What resellers <em>ask first.</em>
         </SectionHeading>
-        <div className="mt-14 md:mt-16 lg:grid lg:grid-cols-12 lg:gap-8">
-          <div className="lg:col-span-8 lg:col-start-5">
-            <Faq items={faq} />
-          </div>
+        <div className="mx-auto mt-16 max-w-[48rem]">
+          <Faq items={faq} />
         </div>
       </Section>
 
-      <Section board="light" aria-labelledby="start">
-        <SectionHeading index="06" label="Start" id="start" size="xl" lead="Tell us what you sell and where it goes. We set up your label and slip, then you send orders.">
-          Ship your first order <em>as you.</em>
-        </SectionHeading>
-        <Reveal index={3} className="mt-12 flex flex-wrap gap-4">
-          <Button href="/contact?topic=dropshipping" variant="primary" size="xl">
-            Start dropshipping
-          </Button>
-        </Reveal>
-      </Section>
+      <section aria-labelledby="start" className="glow-bottom py-24 text-ink md:py-40">
+        <div className="shell flex flex-col items-center">
+          <SectionHeading id="start" lead="Tell us what you sell and where it goes. We set up your label and slip, then you send orders.">
+            Ship your first order <em>as you.</em>
+          </SectionHeading>
+          <Reveal index={3} className="mt-8 flex justify-center">
+            <Button href="/contact?topic=dropshipping" variant="primary" size="lg">
+              Start dropshipping
+            </Button>
+          </Reveal>
+        </div>
+      </section>
     </>
   );
 }

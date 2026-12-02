@@ -26,15 +26,7 @@ export const prefersReducedMotion = () => typeof window !== "undefined" && reduc
 const fine = media("(hover: hover) and (pointer: fine)");
 export const useFinePointer = () => useSyncExternalStore(fine.subscribe, fine.get, () => false);
 
-/* Smooth scroll: one Lenis instance, set by <SmoothScroll />, so overlays can pause it. */
-type LenisLike = { stop(): void; start(): void; scrollTo(t: number | string | HTMLElement, o?: object): void };
-let lenis: LenisLike | null = null;
-export const setLenis = (l: LenisLike | null) => {
-  lenis = l;
-};
-export const getLenis = () => lenis;
+/** Overlays (menu, console) lock the page behind them. */
 export function lockScroll(locked: boolean) {
   document.documentElement.style.overflow = locked ? "hidden" : "";
-  if (locked) lenis?.stop();
-  else lenis?.start();
 }

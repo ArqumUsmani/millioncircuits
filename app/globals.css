@@ -1,73 +1,44 @@
 @import "tailwindcss";
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   BRAND LAYER: Million Circuits
+   BRAND LAYER: Million Circuits (minimal, light)
    Client  Million Circuits, IT hardware sales and dropshipping
-   Source  Assets/Logo.jpeg and the site brief (claude-code-prompt.md)
-   Mapped  2026-12-01, on the Arqum Design System (starter/theme.css)
+   Source  Assets/Logo.jpeg and the site brief (claude-code-prompt.md);
+           redesigned minimal and light at the client's request, 2026-12-02
+   Mapped  on the Arqum Design System (starter/theme.css)
 
-   Two sides of the board. Every section sets data-board="light" | "dark" and
-   the same seven roles resolve to that side's values, so every component
-   works on both. One accent only: signal.
+   One light surface: a white page, light blue-grey raised surfaces, one
+   accent (signal) for one phrase per heading and the primary action.
 
-   Contrast (WCAG 2.x), checked 2026-12-01      light   dark
-     ink on paper / fog                          16.4 / 17.5   16.4 / 14.5
-     graphite on paper / fog                     10.1 / 10.8   11.8 / 10.4
-     ash on paper / fog                           5.4 /  5.8    6.7 /  5.9
-     signal on paper / fog                        5.1 /  5.4    7.3 /  6.4
-     on-signal on signal                          5.1           7.3
-     line-strong (= ash) control borders          ≥ 3:1 both sides
-   mist is decorative only (hairlines), never the only edge of a control
-   that has no label.
-
-   Imagery colours from the logo (#338ED9 circuit blue, #9DD1EC glow,
-   #0B376A and #134A7E navy) are for traces, the hero art and the M
-   animation only: --art-*, never UI chrome.
+   Contrast (WCAG 2.x)                 on paper (#fff)   on fog (#f5f8fc)
+     ink #061a33                           17.5              16.4
+     graphite #2b3f57                      10.8              10.1
+     ash #56677c                            5.8               5.4
+     signal #1b6cb5                         5.4               5.1
+     on-signal on signal                    5.4
+     line-strong (= ash) control borders  ≥ 3:1 on both
+   mist is decorative only (hairlines).
 
    Fonts: display Montserrat (matches the wordmark), sans Inter, mono
    Geist Mono, loaded with next/font in app/layout.tsx.
    ═══════════════════════════════════════════════════════════════════════════ */
 
-:root,
-[data-board="light"] {
-  --paper: #f5f8fc;
-  --fog: #ffffff;
-  --mist: #d5e0ec;
+:root {
+  --paper: #ffffff;
+  --fog: #f5f8fc;
+  --mist: #dbe4ee;
   --ink: #061a33;
   --graphite: #2b3f57;
   --ash: #56677c;
   --signal: #1b6cb5;
-  --signal-soft: #1b6cb526;
-  --on-signal: #f5f8fc;
-  color-scheme: light;
-}
-
-[data-board="dark"] {
-  --paper: #061a33;
-  --fog: #0b2545;
-  --mist: #1e3a5c;
-  --ink: #f5f8fc;
-  --graphite: #c9d6e3;
-  --ash: #8fa3b8;
-  --signal: #5cb1dd;
-  --signal-soft: #5cb1dd26;
-  --on-signal: #061a33;
-  color-scheme: dark;
-}
-
-:root,
-[data-board] {
+  --signal-soft: #1b6cb51f;
+  --on-signal: #ffffff;
   --line-strong: var(--ash);
-}
-
-:root {
-  /* Imagery only (traces, hero art, the M animation). */
+  /* Imagery only (hardware drawings): the logo's blues. */
   --art-circuit: #338ed9;
   --art-glow: #9dd1ec;
   --art-navy: #0b376a;
-  --art-navy-2: #134a7e;
-  /* The logo disc stays light on both sides: the mark is drawn for a light ground. */
-  --logo-ground: #f5f8fc;
+  color-scheme: light;
 }
 
 @theme inline {
@@ -93,10 +64,6 @@
 @theme {
   --font-display--font-feature-settings: "lnum" 1, "pnum" 1;
 
-  --text-display-2xl: clamp(3.75rem, min(19vw, 23vh), 15rem);
-  --text-display-2xl--line-height: 0.82;
-  --text-display-2xl--letter-spacing: -0.045em;
-  --text-display-2xl--font-weight: 700;
   --text-display-xl: clamp(3rem, 7.5vw, 7rem);
   --text-display-xl--line-height: 0.92;
   --text-display-xl--letter-spacing: -0.035em;
@@ -145,9 +112,9 @@
   --container-heading: 18ch;
 
   /* Shadows only on floating things. Tinted with the brand ink. */
-  --shadow-float: 0 10px 40px -16px rgb(6 26 51 / 0.25);
-  --shadow-overlay: 0 40px 80px -20px rgb(6 26 51 / 0.35);
-  --shadow-bubble: 0 12px 30px -12px rgb(6 26 51 / 0.45);
+  --shadow-float: 0 10px 40px -16px rgb(6 26 51 / 0.2);
+  --shadow-overlay: 0 40px 80px -20px rgb(6 26 51 / 0.25);
+  --shadow-bubble: 0 12px 30px -12px rgb(6 26 51 / 0.3);
 
   --ease-signature: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);
@@ -169,10 +136,6 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-  }
-  /* Sections paint their own paper (bg-paper); chrome inherits only the ink. */
-  [data-board] {
-    color: var(--ink);
   }
   * {
     border-color: var(--mist);
@@ -205,7 +168,6 @@
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
     }
   }
 }
@@ -223,6 +185,23 @@
   background-color: var(--fog);
   border: 1px solid var(--mist);
   border-radius: var(--radius-xl);
+}
+
+/* Media frames for the hardware drawings: plain fog. */
+@utility dot-grid {
+  background: var(--fog);
+}
+
+/* The one soft glow: signal, faint, behind a hero or a closing call to action. */
+@utility glow-top {
+  background:
+    radial-gradient(60% 55% at 50% 0%, color-mix(in srgb, var(--signal) 13%, transparent), transparent 72%),
+    var(--paper);
+}
+@utility glow-bottom {
+  background:
+    radial-gradient(60% 70% at 50% 100%, color-mix(in srgb, var(--signal) 12%, transparent), transparent 72%),
+    var(--paper);
 }
 
 /* Pills by geometry (rounded-geometry skill): text side (h − 1lh)/2 + r(1 − π/4);
@@ -248,14 +227,6 @@
   --pill-pe: var(--pill-end);
 }
 
-/* Faint PCB grid for dark board sections. Imagery, so it uses --art-*. */
-@utility pcb-grid {
-  background-image:
-    linear-gradient(to right, rgb(51 142 217 / 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(51 142 217 / 0.06) 1px, transparent 1px);
-  background-size: 32px 32px;
-}
-
 /* Reduced transparency: translucent chrome turns solid. */
 @media (prefers-reduced-transparency: reduce) {
   .chrome-glass {
@@ -265,10 +236,9 @@
   }
 }
 
-/* ───── Flourishes (one per hover) ───── */
+/* ───── One flourish per hover ───── */
 
-/* Button: the arrow's shaft is a short trace; on hover it redraws and the
-   head slides 2px along it. */
+/* Button: the arrow's shaft redraws and the head slides 2px. */
 @keyframes trace-draw {
   from { stroke-dasharray: 1; stroke-dashoffset: 1; }
   to { stroke-dasharray: 1; stroke-dashoffset: 0; }
@@ -279,7 +249,7 @@
 .group\/btn:hover .btn-icon:has(.icon-head[d^="M5"]) .icon-head { transform: translate(1.5px, -1.5px); }
 .group\/btn:hover .btn-icon:has(.icon-head[d^="m3"]) .icon-head { transform: translateY(2px); }
 
-/* Links: the underline is drawn as a trace, left to right. */
+/* Links: the underline draws in, left to right. */
 @utility link-trace {
   background-image: linear-gradient(currentColor, currentColor);
   background-size: 0% 1px;
@@ -289,278 +259,20 @@
   &:hover, &:focus-visible { background-size: 100% 1px; }
 }
 
-/* SectionHeading eyebrow rule: a 32px hairline that lights as a trace when the
-   current reaches its section. */
-.eyebrow-rule::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--art-circuit);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 600ms var(--ease-signature);
-}
-[data-lit] .eyebrow-rule::after,
-.trace-static .eyebrow-rule::after { transform: scaleX(1); }
-[data-lights="off"] .eyebrow-rule::after { background: var(--mist); }
-
-/* ───── Lenis ───── */
-html.lenis, html.lenis body { height: auto; }
-.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
-.lenis [data-lenis-prevent] { overscroll-behavior: contain; }
-.lenis.lenis-smooth iframe { pointer-events: none; }
-
-/* ───── The Signal Path (imagery colours only) ───── */
-.trace path { fill: none; }
-.trace-base { stroke: var(--art-circuit); stroke-opacity: 0.22; stroke-width: 1; }
-.trace-lit { stroke: var(--art-circuit); stroke-width: 1; }
-.trace-pulse {
-  stroke: var(--art-glow);
-  stroke-width: 2;
-  stroke-linecap: round;
-  filter: drop-shadow(0 0 4px var(--art-glow)) drop-shadow(0 0 12px var(--art-circuit));
-}
-.trace-branch {
-  stroke: var(--art-circuit);
-  stroke-width: 1;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  transition: stroke-dashoffset 300ms var(--ease-signature);
-}
-.trace-node { fill: var(--art-navy); stroke: var(--art-circuit); stroke-width: 1; transition: fill 300ms var(--ease-signature); }
-.trace-pad { fill: var(--art-circuit); opacity: 0.4; transition: opacity 300ms var(--ease-signature); }
-.trace-halo { opacity: 0; transition: opacity 600ms var(--ease-signature); }
-[data-node][data-lit] .trace-branch { stroke-dashoffset: 0; }
-[data-node][data-lit] .trace-node { fill: var(--art-glow); }
-[data-node][data-lit] .trace-pad { opacity: 1; }
-[data-node][data-lit] .trace-halo { opacity: 1; }
-.trace[data-lights="off"] .trace-halo { display: none; }
-.trace-bar { background: var(--art-circuit); box-shadow: 0 0 8px var(--art-glow); }
-[data-lights="off"] .trace-bar { box-shadow: none; }
-
-/* Mobile menu items: rise 16px and fade, 60ms stagger. */
+/* ───── Motion (system): rise 16px and fade, 600ms, 60ms stagger, once ───── */
 @keyframes rise-in {
   from { opacity: 0; transform: translateY(16px); }
   to { opacity: 1; transform: none; }
-}
-.menu-item { animation: rise-in 600ms var(--ease-signature) both; }
-@media (prefers-reduced-motion: reduce) {
-  .menu-item { animation-name: fade-in; }
 }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 
 /* Reveals: CSS plays the rise at first paint (no JavaScript in the way of LCP);
    Reveal.tsx re-hides what is below the fold after hydration and plays it on scroll. */
 [data-reveal] { animation: rise-in 600ms var(--ease-signature) both; animation-delay: calc(var(--i, 0) * 60ms); }
-@media (prefers-reduced-motion: reduce) { [data-reveal] { animation-name: fade-in; } }
-
-/* ═══════════════ Phase 2: home ═══════════════ */
-
-/* Media frames: a faint dot grid on fog (system a-media__art). */
-@utility dot-grid {
-  background:
-    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--ink) 9%, transparent) 1px, transparent 0) 0 0 / 24px 24px,
-    var(--fog);
-}
-
-/* ───── Hero: the sandwich (name, figure, role) ─────
-   The name fills the content width. display-2xl's own bounds stay (3.75rem
-   floor, 23vh so the hero fits one screen, 15rem ceiling); its 19vw term is
-   the width fit for the name it was tuned on, so here the width fit is
-   measured from this name instead, in container units of the content box:
-   one row "Million [M] Circuits" is 8.7em, the stacked layout is "Circuits"
-   at 3.7em. Stacked, the name is three rows (≈ 3.2em tall), so it also
-   leaves 25rem of the screen for the padding, role and actions. */
-.hero-shell { container-type: inline-size; }
-.hero-name {
-  font-size: clamp(3.75rem, min(100cqi / 3.7, 23vh, (100svh - 25rem) / 3.2), 15rem);
-  line-height: var(--text-display-2xl--line-height);
-  letter-spacing: var(--text-display-2xl--letter-spacing);
-  font-weight: var(--text-display-2xl--font-weight);
-}
-.hero-figure { width: 2em; }
-@media (min-width: 1024px) and (orientation: landscape) {
-  .hero-name { font-size: clamp(3.75rem, min(100cqi / 8.7, 23vh), 15rem); }
-  .hero-figure { width: 1.56em; }
-}
-
-/* Float over a fixed contact shadow (the shadow stays on the floor). */
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-0.05em); }
-}
-@keyframes floor {
-  0%, 100% { transform: scaleX(1); opacity: 0.9; }
-  50% { transform: scaleX(0.86); opacity: 0.6; }
-}
-.mark-float { animation: float 6s ease-in-out infinite; }
-.contact-shadow {
-  position: absolute;
-  left: 8%;
-  right: 8%;
-  bottom: -0.12em;
-  height: 0.12em;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(0 0 0 / 0.55), transparent);
-  filter: blur(2px);
-  animation: floor 6s ease-in-out infinite;
-}
-.mark-trace { opacity: 0; pointer-events: none; }
-.mark-trace .t { fill: none; stroke: var(--art-glow); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 3px var(--art-circuit)); }
-.mark-trace .n { fill: var(--art-glow); }
-.mark-trace .n-ring { fill: none; stroke: var(--art-glow); stroke-width: 1.5; }
-.mark-trace .halo { fill: var(--signal-soft); }
-.mark-trace .arrow { fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; filter: drop-shadow(0 0 6px var(--art-glow)); }
-.mark-trace .arrow-head { fill: var(--art-glow); filter: drop-shadow(0 0 6px var(--art-glow)); }
-
-/* ───── The board boots (≈1.6s, once per session; html.boot is set before paint) ─────
-   0.10–0.90s  traces draw from the bottom pins upward
-   0.25–0.75s  nodes light one by one with a signal-soft glow
-   0.75–1.05s  the arrow shoots up and right
-   0.95–1.40s  the mark powers up; the overlay hands over to the PNG
-   1.05s       the current exits down the page trace (components/Trace.tsx)
-   1.00–1.78s  name, role and actions rise 16px and fade, 60ms apart */
-@keyframes boot-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes boot-on { from { opacity: 0; } to { opacity: 1; } }
-@keyframes boot-power {
-  from { opacity: 0.22; filter: saturate(0.3) brightness(0.55); }
-  to { opacity: 1; filter: none; }
-}
-@keyframes boot-overlay { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes boot-shoot {
-  from { opacity: 0; transform: translate(-12px, 12px); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes boot-rise {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: none; }
-}
-/* The name is on the board from first paint, faintly etched like the unpowered
-   mark beside it; it powers up and rises with the rest. (It is also the LCP
-   element: painted at first paint, it never waits for the sequence.) */
-@keyframes boot-rise-name {
-  from { opacity: 0.12; transform: translateY(16px); }
-  to { opacity: 1; transform: none; }
-}
-.boot .mark-png { animation: boot-power 450ms var(--ease-signature) 950ms both; }
-.boot .mark-trace { animation: boot-overlay 1400ms linear both; }
-.boot .mark-trace .t,
-.boot .mark-trace .arrow {
-  stroke-dasharray: 1;
-  animation: boot-draw 450ms var(--ease-signature) both;
-  animation-delay: calc(100ms + var(--t) * 400ms);
-}
-.boot .mark-trace .arrow { animation-duration: 300ms; animation-delay: 750ms; }
-.boot .mark-trace .node { animation: boot-on 150ms var(--ease-signature) both; animation-delay: calc(250ms + var(--t) * 500ms); }
-.boot .mark-trace .arrow-head { transform-box: fill-box; animation: boot-shoot 300ms var(--ease-signature) 950ms both; }
-.boot .boot-rise { animation: boot-rise 600ms var(--ease-signature) both; animation-delay: calc(1000ms + var(--i, 0) * 60ms); }
-.boot .hero-name .boot-rise { animation-name: boot-rise-name; }
-.boot .hero-figure .mark-tilt { pointer-events: none; }
-
-/* ───── Hero field (canvas): off with the board lights ───── */
-[data-lights="off"] .hero-field { display: none; }
-
-/* ───── Cursor: a signal solder point that becomes a label (fine pointers) ───── */
-html.has-cursor,
-html.has-cursor * { cursor: none !important; }
-html.has-cursor :is(input, textarea, select, [contenteditable="true"]) { cursor: auto !important; }
-.cursor {
-  position: fixed;
-  left: 0;
-  top: 0;
-  z-index: 80;
-  width: 0;
-  height: 0;
-  pointer-events: none;
-  transition: opacity 150ms var(--ease-signature);
-  will-change: transform;
-}
-.cursor-dot,
-.cursor-label {
-  position: absolute;
-  left: 0;
-  top: 0;
-  translate: -50% -50%;
-  transition: opacity 150ms var(--ease-signature), scale 300ms var(--ease-signature);
-}
-.cursor-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 9999px;
-  background: var(--signal);
-  box-shadow: 0 0 0 3px var(--signal-soft);
-}
-.cursor-label { opacity: 0; scale: 0.6; }
-.cursor[data-label] .cursor-dot { opacity: 0; scale: 0.5; }
-.cursor[data-label] .cursor-label { opacity: 1; scale: 1; }
-.cursor[data-hidden] { opacity: 0; }
-
-/* ═══════════════ Phase 3: pages ═══════════════ */
-
-/* The logo's arrow fires at moments of progress (quote sent). */
-.arrow-fire .shaft {
-  fill: none;
-  stroke: var(--art-circuit);
-  stroke-width: 6;
-  stroke-linecap: round;
-  stroke-dasharray: 1;
-  animation: boot-draw 500ms var(--ease-signature) both;
-  filter: drop-shadow(0 0 6px var(--art-glow));
-}
-.arrow-fire .head {
-  fill: var(--art-circuit);
-  transform-box: fill-box;
-  animation: boot-shoot 300ms var(--ease-signature) 400ms both;
-  filter: drop-shadow(0 0 6px var(--art-glow));
-}
-
-/* RFQ progress spine: the packet that carries the request down it on send. */
-.packet {
-  transition: transform 700ms var(--ease-signature), opacity 150ms var(--ease-signature);
-}
-
-/* ═══════════════ Phase 4: console, label maker, order in transit ═══════════════ */
+.menu-item { animation: rise-in 600ms var(--ease-signature) both; }
 .console-enter { animation: fade-in 300ms var(--ease-signature) both; }
 .console-panel { animation: rise-in 300ms var(--ease-signature) both; }
-@media (prefers-reduced-motion: reduce) { .console-panel { animation-name: fade-in; } }
-/* Label maker: the parcel rewrites when it changes hands (ours → yours). */
-.label-swap { animation: rise-in 300ms var(--ease-signature) both; }
-@media (prefers-reduced-motion: reduce) { .label-swap { animation-name: fade-in; } }
-/* Order in transit: the Timeline's spine is a circuit trace and a packet rides it. */
-.timeline-trace [data-fill] { background: var(--art-circuit); box-shadow: 0 0 6px var(--art-glow); }
-.timeline-trace [data-packet] {
-  box-shadow: 0 0 0 4px var(--signal-soft), 0 0 12px var(--art-glow);
-  transition: opacity 150ms var(--ease-signature);
-}
-[data-lights="off"] .timeline-trace [data-fill] { box-shadow: none; }
-[data-lights="off"] .timeline-trace [data-packet] { box-shadow: none; }
-
-/* ═══════════════ Phase 5 ═══════════════ */
-
-/* 404: a broken trace with a short-circuit spark. */
-.broken-trace path, .broken-trace circle { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.bt-lit { stroke: var(--art-circuit); stroke-width: 2; filter: drop-shadow(0 0 4px var(--art-circuit)); }
-.bt-end { stroke: var(--art-glow); stroke-width: 2; }
-.bt-pad { stroke: var(--art-circuit); stroke-width: 2; fill: var(--paper) !important; }
-.bt-dead { stroke: var(--art-circuit); stroke-opacity: 0.25; stroke-width: 2; }
-.bt-pad-dead { stroke: var(--art-circuit); stroke-opacity: 0.25; stroke-width: 2; }
-.bt-halo { fill: var(--signal-soft) !important; stroke: none; }
-.bt-arc { stroke: #fff; stroke-width: 2; filter: drop-shadow(0 0 6px var(--art-glow)) drop-shadow(0 0 12px var(--art-circuit)); }
-.bt-ray { stroke: var(--art-glow); stroke-width: 1.5; stroke-dasharray: 4 6; }
-@keyframes short {
-  0%, 18%, 22%, 60%, 64%, 100% { opacity: 1; }
-  20%, 62% { opacity: 0.15; }
-  40% { opacity: 0.7; }
-}
-@keyframes arc-jitter {
-  0%, 100% { transform: translateY(0); }
-  33% { transform: translateY(-2px) scaleY(-1); }
-  66% { transform: translateY(1px); }
-}
-.bt-spark { animation: short 1.4s steps(1, end) infinite; transform-box: fill-box; transform-origin: center; }
-.bt-arc { animation: arc-jitter 240ms steps(1, end) infinite; transform-box: fill-box; transform-origin: center; }
-[data-lights="off"] .bt-spark { display: none; }
-[data-lights="off"] .bt-lit { filter: none; stroke-opacity: 0.25; }
+.label-swap { animation: fade-in 300ms var(--ease-signature) both; }
 @media (prefers-reduced-motion: reduce) {
-  .bt-spark, .bt-arc { animation: none; }
+  [data-reveal], .menu-item, .console-panel { animation-name: fade-in; }
 }

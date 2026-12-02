@@ -1,19 +1,18 @@
 import type { ReactNode } from "react";
 import { SectionHeading } from "./SectionHeading";
 
-type Props = { index?: string; label: string; children: ReactNode; lead?: ReactNode; extra?: ReactNode };
+type Props = { label: string; children: ReactNode; lead?: ReactNode; extra?: ReactNode };
 
 /**
- * Inner-page opener: the dark side of the board with the faint PCB grid and a
- * SectionHeading set as the page's h1. 128px (phones) / 160px top padding
- * clears the floating nav. Like the home hero, it holds the view's primary
- * action, so the nav's "Get a quote" waits until it has scrolled away.
+ * Inner-page opener: centred, on the one soft glow. 160px top padding clears
+ * the floating nav. It holds the view's primary action, so the nav's
+ * "Get a quote" waits until it has scrolled away.
  */
-export function PageHero({ index = "01", label, children, lead, extra }: Props) {
+export function PageHero({ label, children, lead, extra }: Props) {
   return (
-    <section data-board="dark" data-page-hero className="pcb-grid relative bg-paper pb-24 pt-32 text-ink md:pb-40 md:pt-40" aria-labelledby="page-title">
-      <div className="shell">
-        <SectionHeading as="h1" id="page-title" index={index} label={label} lead={lead}>
+    <section data-page-hero className="glow-top relative pb-24 pt-40 text-ink md:pb-32 md:pt-48" aria-labelledby="page-title">
+      <div className="shell flex flex-col items-center">
+        <SectionHeading as="h1" size="hero" id="page-title" eyebrow={label} lead={lead}>
           {children}
         </SectionHeading>
         {extra}

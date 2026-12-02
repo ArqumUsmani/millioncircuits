@@ -5,7 +5,7 @@ import { PageHero } from "@/components/PageHero";
 import { Reveal } from "@/components/Reveal";
 import { Section } from "@/components/Section";
 import { SectionHeading } from "@/components/SectionHeading";
-import { Timeline, type Stop } from "@/components/Timeline";
+import { Steps, type Step } from "@/components/Steps";
 import { isTodo, site } from "@/data/site";
 
 export const metadata: Metadata = pageMeta({
@@ -16,7 +16,7 @@ export const metadata: Metadata = pageMeta({
 
 // How we test: a standard refurbishment flow written from the brief
 // ("testing and warranty"). Confirm each step with the client before launch.
-const testing: Stop[] = [
+const testing: Step[] = [
   { label: "Inspect", title: "Check it is what it says.", body: "Part number, serial and revision against the order. Visual check for damage, bent pins and missing parts." },
   { label: "Power on", title: "Boot it.", body: "Power-on self-test and firmware check. Anything that won't boot clean does not ship." },
   { label: "Test", title: "Test what it is for.", body: "Ports on switches, memory and drives in servers, optics on a link, output on power supplies." },
@@ -34,38 +34,34 @@ export default function AboutPage() {
         We sell hardware the way <em>we would want to buy it.</em>
       </PageHero>
 
-      <Section board="light" aria-labelledby="story">
-        <SectionHeading index="02" label="Story" id="story">
+      <Section aria-labelledby="story">
+        <SectionHeading id="story" eyebrow="Story">
           Why <em>Million Circuits.</em>
         </SectionHeading>
-        <div className="mt-14 grid gap-8 md:mt-16 lg:grid-cols-12">
-          <Reveal className="grid max-w-measure gap-6 text-body-l text-graphite lg:col-span-7 lg:col-start-5">
-            <p>
-              Buying IT hardware should be simple: send a part number, get a clear answer, get the part. Too often it is not. We started Million
-              Circuits to make it that simple, for one part or a whole rack.
-            </p>
-            <p className={todo}>[TODO: the founding story in the founders&apos; words: when, who and why.]</p>
-            <p className={todo}>[TODO: who we work with today, without numbers that cannot be verified.]</p>
-          </Reveal>
-        </div>
+        <Reveal className="mx-auto mt-12 grid max-w-measure gap-6 text-center text-body-l text-graphite">
+          <p>
+            Buying IT hardware should be simple: send a part number, get a clear answer, get the part. Too often it is not. We started Million Circuits to
+            make it that simple, for one part or a whole rack.
+          </p>
+          <p className={todo}>[TODO: the founding story in the founders&apos; words: when, who and why.]</p>
+          <p className={todo}>[TODO: who we work with today, without numbers that cannot be verified.]</p>
+        </Reveal>
       </Section>
 
-      <Section board="dark" aria-labelledby="testing" className="pcb-grid">
-        <SectionHeading index="03" label="How we test" id="testing" lead="Every refurbished unit takes the same path before it ships.">
+      <Section aria-labelledby="testing" tone="fog">
+        <SectionHeading id="testing" eyebrow="How we test" lead="Every refurbished unit takes the same path before it ships.">
           Nothing ships <em>until it passes.</em>
         </SectionHeading>
-        <div className="mt-14 md:mt-16 lg:grid lg:grid-cols-12 lg:gap-8">
-          <div className="lg:col-span-7 lg:col-start-5">
-            <Timeline stops={testing} />
-          </div>
+        <div className="mt-16">
+          <Steps steps={testing} />
         </div>
       </Section>
 
-      <Section board="light" aria-labelledby="ships">
-        <SectionHeading index="04" label="Where we ship from" id="ships" lead="Where your parts leave from, and where they can go.">
+      <Section aria-labelledby="ships">
+        <SectionHeading id="ships" eyebrow="Where we ship from" lead="Where your parts leave from, and where they can go.">
           Close to the stock, <em>close to you.</em>
         </SectionHeading>
-        <div className="mt-14 grid gap-4 md:mt-16 md:grid-cols-2">
+        <div className="mx-auto mt-16 grid max-w-[56rem] gap-4 md:grid-cols-2">
           <Reveal className="card-hairline p-6 md:p-8">
             <p className="font-mono text-mono-label uppercase text-ash">Ships from</p>
             <p className="mt-4 font-display text-title">{isTodo(shipsFrom) ? <span className={todo}>[TODO: {shipsFrom.todo}]</span> : shipsFrom}</p>
@@ -79,16 +75,18 @@ export default function AboutPage() {
         </div>
       </Section>
 
-      <Section board="dark" aria-labelledby="talk" className="pcb-grid">
-        <SectionHeading index="05" label="Talk to us" id="talk" size="xl" lead="Send the part numbers. We reply with one quote for the lot.">
-          Start with <em>the part list.</em>
-        </SectionHeading>
-        <Reveal index={3} className="mt-12 flex flex-wrap gap-4">
-          <Button href="/contact" variant="primary" size="xl">
-            Get a quote
-          </Button>
-        </Reveal>
-      </Section>
+      <section aria-labelledby="talk" className="glow-bottom py-24 text-ink md:py-40">
+        <div className="shell flex flex-col items-center">
+          <SectionHeading id="talk" lead="Send the part numbers. We reply with one quote for the lot.">
+            Start with <em>the part list.</em>
+          </SectionHeading>
+          <Reveal index={3} className="mt-8 flex justify-center">
+            <Button href="/contact" variant="primary" size="lg">
+              Get a quote
+            </Button>
+          </Reveal>
+        </div>
+      </section>
     </>
   );
 }

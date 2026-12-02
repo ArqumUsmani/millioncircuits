@@ -37,8 +37,8 @@ export default function ContactPage() {
       <PageHero label="Get a quote" lead="Part numbers, quantities and condition. One line or the whole list. Anything you added to your quote is already here.">
         Send the list. <em>We price the lot.</em>
       </PageHero>
-      <Section board="light" aria-labelledby="rfq-title">
-        <SectionHeading index="02" label="Request a quote" id="rfq-title">
+      <Section aria-labelledby="rfq-title">
+        <SectionHeading eyebrow="Request a quote" id="rfq-title">
           One form, <em>the whole list.</em>
         </SectionHeading>
         <div className="mt-14 grid gap-16 md:mt-16 lg:grid-cols-12 lg:gap-8">
