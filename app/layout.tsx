@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Inter, Montserrat } from "next/font/google";
 import { Spotlight } from "@/components/alive/Spotlight";
-import { ConsoleTrigger } from "@/components/console/ConsoleTrigger";
 import { Footer } from "@/components/Footer";
 import { NavBar } from "@/components/NavBar";
 import { site } from "@/data/site";
@@ -12,7 +11,7 @@ const montserrat = Montserrat({ subsets: ["latin"], variable: "--font-montserrat
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
 
-const description = "Networking, servers, components and optics, new and certified refurbished. Blind dropshipping under your brand.";
+const description = "An IT hardware sales company: networking, servers, components and optics, new and certified refurbished, quoted from your part list. Dropshipping supported.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -61,7 +60,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </main>
         </div>
         <Footer />
-        <ConsoleTrigger />
         <Spotlight />
       </body>
     </html>

@@ -13,7 +13,7 @@
 //   · corner badge insets of 8 (when the page has badges)
 //   · Menu and Close land on the same pixel (phones)
 //   · contrast of every text pair on both sides of the board, plus a sweep of real text
-// and, once: the flows (catalogue, console, hero console, label maker, quote form), reduced motion, keyboard focus.
+// and, once: the flows (retired catalogue, category → quote, label maker, quote form), reduced motion, keyboard focus.
 import { chromium } from "playwright";
 import { mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
@@ -26,7 +26,7 @@ const arg = (k, d) => {
 const URL = arg("--url", "http://localhost:3100");
 const SHOTS = arg("--shots", null);
 const MAIL_LOG = arg("--mail-log", null); // with scripts/smtp-sink.mjs: test a real send
-const PATHS = (arg("--paths", "/,/products,/dropshipping,/services,/about,/contact,/legal/warranty") || "/").split(",");
+const PATHS = (arg("--paths", "/,/services,/dropshipping,/about,/contact,/legal/warranty") || "/").split(",");
 const WIDTHS = [1440, 768, 390];
 const TOL = 0.5;
 
@@ -305,49 +305,34 @@ for (const route of PATHS) {
   }
 }
 
-/* Flows: catalogue filters, copy → "Copied", add to quote → nav count, RFQ without Resend */
+/* Flows: the retired catalogue redirects; categories start a quote; RFQ without a mail transport; no search */
 {
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, permissions: ["clipboard-read", "clipboard-write"] });
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
-  await page.goto(URL + "/products?category=networking&type=firewall", { waitUntil: "load" });
-  await page.waitForTimeout(800);
-  const n = await page.locator("main article").count();
-  check(n === 2, `catalogue: the home "Firewalls" link filters to firewalls (${n} cards)`);
-  await page.getByRole("button", { name: /^Optics & cabling/ }).click();
-  await page.waitForTimeout(400);
-  const optics = await page.locator("main article").count();
-  const url = new globalThis.URL(page.url());
-  check(optics === 5 && url.searchParams.get("category") === "optics" && !url.searchParams.get("type"), `catalogue: category chip filters and updates the URL (${optics} cards)`);
-  const first = page.locator("main article").first();
-  await first.scrollIntoViewIfNeeded();
-  await first.getByRole("button", { name: /copy part number/ }).click();
-  await page.waitForTimeout(150);
-  const badge = await first.locator("[data-badge]").textContent();
-  const clip = await page.evaluate(() => navigator.clipboard.readText().catch(() => ""));
-  check(badge === "Copied" && clip === "SFP-10G-SR", `copy: part number copied, badge reads "Copied" (${badge}, clipboard "${clip}")`);
-  await page.waitForTimeout(1600);
-  check((await first.locator("[data-badge]").textContent()) !== "Copied", `copy: badge returns after 1.5s`);
-  await first.getByRole("button", { name: /^Add to quote/ }).click();
-  await first.getByRole("button", { name: /^In quote/ }).click();
-  await page.evaluate(() => window.scrollTo(0, 2000));
-  await page.waitForTimeout(400);
-  const navQuote = await page.locator('header a[href="/contact"]').getAttribute("aria-label");
-  check(/2 items/.test(navQuote ?? ""), `quote list: the nav count follows (${navQuote})`);
-  await page.locator("#part-filter").fill("XYZ-123-NOPE");
-  await page.waitForTimeout(400);
-  check((await page.locator("main article").count()) === 0 && (await page.getByRole("button", { name: /Request XYZ-123-NOPE/ }).count()) === 1, `catalogue: an unknown part number offers a custom request`);
+  await page.goto(URL + "/products?category=optics", { waitUntil: "load" });
+  check(new globalThis.URL(page.url()).pathname === "/", `catalogue retired: /products redirects home (${page.url()})`);
+  check((await page.locator("form[role=search], [role=combobox]").count()) === 0, "no part search on the home page");
+  await page.waitForTimeout(2200);
+  await page.keyboard.press("/");
+  await page.waitForTimeout(300);
+  check((await page.getByRole("dialog").count()) === 0, 'no search console: "/" opens nothing');
 
-  // RFQ: prefilled from the quote list; errors inline; graceful without Resend env.
-  await page.goto(URL + "/contact", { waitUntil: "load" });
+  // A category card starts a quote with the category noted.
+  await page.locator('section[aria-labelledby=supply] a[href="/contact?need=security"]').click();
+  await page.waitForURL(/\/contact\?need=security/);
   await page.waitForTimeout(800);
-  check((await page.locator("#part-0").inputValue()) === "SFP-10G-SR" && (await page.locator("#qty-0").inputValue()) === "2", `RFQ: the part list is prefilled from the quote list`);
+  const noteText = await page.locator("#notes").inputValue();
+  check(noteText === "Looking for: firewalls.", `category → quote: the notes say what they're after ("${noteText}")`);
+
+  // RFQ: errors inline; graceful without a mail transport.
   await page.getByRole("button", { name: "Send quote request" }).click();
   await page.waitForTimeout(300);
   const errs = await page.evaluate(() => [...document.querySelectorAll("[id$='-error']")].map((e) => e.id));
   const focused = await page.evaluate(() => document.activeElement?.id);
-  check(errs.includes("name-error") && errs.includes("email-error") && focused === "name", `RFQ: inline errors, focus moves to the first (${errs.join(", ")}; focus ${focused})`);
+  check(errs.includes("part-0-error") && errs.includes("name-error") && errs.includes("email-error") && focused === "part-0", `RFQ: inline errors, focus moves to the first (${errs.join(", ")}; focus ${focused})`);
   const describedBy = await page.locator("#email").getAttribute("aria-describedby");
   check(describedBy === "email-error", `RFQ: errors are tied to their fields with aria-describedby`);
+  await page.locator("#part-0").fill("C9300-48P");
   await page.locator("#name").fill("Test Person");
   await page.locator("#email").fill("test@example.com");
   if (MAIL_LOG) notes.push("n/a  RFQ: graceful failure is checked without --mail-log (mail is configured in this run)");
@@ -355,77 +340,8 @@ for (const route of PATHS) {
     await page.getByRole("button", { name: "Send quote request" }).click();
     await page.waitForTimeout(1500);
     const alert = (await page.locator("form [role=alert]").textContent()) ?? "";
-    check(/isn't connected yet/.test(alert) && (await page.locator("#part-0").inputValue()) === "SFP-10G-SR", `RFQ: with no mail transport set it says so and keeps the list`);
+    check(/isn't connected yet/.test(alert) && (await page.locator("#part-0").inputValue()) === "C9300-48P", `RFQ: with no mail transport set it says so and keeps the list`);
   }
-  await page.evaluate(() => localStorage.clear());
-  await ctx.close();
-}
-
-/* Phase 4: the part number console */
-{
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-  const page = await ctx.newPage();
-  await page.goto(URL + "/", { waitUntil: "load" });
-  await page.waitForTimeout(2200);
-  await page.keyboard.press("/");
-  const dialog = page.getByRole("dialog", { name: /find a part/i });
-  await dialog.waitFor({ timeout: 5000 });
-  check(await page.evaluate(() => document.activeElement?.getAttribute("role") === "combobox"), 'console: "/" opens it with the input focused');
-  const geo = await page.evaluate(() => {
-    const d = document.querySelector(".console-panel");
-    const panel = d.getBoundingClientRect();
-    const inp = document.querySelector("[role=combobox]");
-    const input = inp.getBoundingClientRect();
-    return { r: getComputedStyle(d).borderTopLeftRadius, inset: input.left - panel.left, ir: getComputedStyle(inp).borderTopLeftRadius, h: input.height };
-  });
-  check(geo.r === "24px" && near(geo.inset, 8) && geo.ir === "16px" && geo.h === 56, "console: radius-xl panel, 56px input 8px in at radius 16 (" + [geo.r, geo.inset, geo.ir, geo.h].join(", ") + ")");
-  await page.keyboard.type("c9300 48p");
-  await page.waitForTimeout(150);
-  const firstOpt = await page.locator("[role=option]").first().textContent();
-  const activeId = await page.locator("[role=combobox]").getAttribute("aria-activedescendant");
-  check(/C9300-48P/.test(firstOpt ?? "") && !!activeId, "console: fuzzy match puts C9300-48P first, active option announced");
-  await page.keyboard.press("Enter");
-  await page.waitForTimeout(200);
-  const logLine = await dialog.locator("[aria-live]").textContent();
-  check(/C9300-48P added\. 1 item/.test(logLine ?? ""), "console: Enter adds to the quote (" + (logLine ?? "").trim() + ")");
-  await page.locator("[role=combobox]").fill("xyz-999");
-  await page.waitForTimeout(150);
-  check((await page.locator("[role=option]", { hasText: "custom part" }).count()) === 1, "console: an unknown number can be requested as a custom part");
-  await page.keyboard.press("ArrowDown");
-  let trapped = true;
-  for (let i = 0; i < 6; i++) {
-    await page.keyboard.press("Tab");
-    trapped = trapped && (await page.evaluate(() => !!document.activeElement?.closest("[role=dialog]")));
-  }
-  check(trapped, "console: Tab stays inside the dialog");
-  check(await page.evaluate(() => document.querySelector("#board").inert && document.querySelector("body > header").inert), "console: the page behind is inert");
-  await page.keyboard.press("Escape");
-  await page.waitForTimeout(200);
-  check((await page.getByRole("dialog").count()) === 0, "console: Esc closes it");
-  await page.keyboard.press("/");
-  await page.getByRole("dialog", { name: /find a part/i }).waitFor();
-  await page.keyboard.press("Escape");
-  await page.waitForTimeout(100);
-  check(await page.evaluate(() => document.activeElement === document.body || !document.activeElement?.closest("[role=dialog]")), "console: focus leaves the closed dialog");
-
-  /* The hero's inline console: type, Enter adds the best match; unknown numbers can be requested. */
-  await page.evaluate(() => localStorage.clear());
-  await page.reload({ waitUntil: "load" });
-  await page.waitForTimeout(800);
-  const hero = page.locator("section[aria-labelledby=find] form[role=search] input");
-  await hero.fill("sfp 10g sr");
-  await page.waitForTimeout(150);
-  const firstHit = await page.locator("section[aria-labelledby=find] ul li").first().textContent();
-  await hero.press("Enter");
-  await page.waitForTimeout(200);
-  const status = await page.locator("section[aria-labelledby=find] [role=status]").textContent();
-  check(/SFP-10G-SR/.test(firstHit ?? "") && /SFP-10G-SR added\. 1 item/.test(status ?? ""), "hero console: the best match is first and Enter adds it (" + (status ?? "").trim() + ")");
-  await hero.fill("abc-777");
-  await page.waitForTimeout(150);
-  check((await page.locator("section[aria-labelledby=find] button", { hasText: "Request" }).count()) === 1, "hero console: an unknown number can be requested");
-  const review = await page.locator('section[aria-labelledby=find] a[href="/contact"]', { hasText: "Review" }).textContent();
-  check(/Review your quote \(1\)/.test(review ?? ""), "hero console: links to the quote with the count");
-  await page.evaluate(() => localStorage.clear());
   await ctx.close();
 }
 
@@ -450,10 +366,6 @@ for (const route of PATHS) {
   await page.waitForTimeout(400);
   const src = await maker.locator("figure img").first().getAttribute("src");
   check(marks === 0 && (src ?? "").startsWith("data:image/png"), "label maker: an uploaded logo replaces the initials, read locally (data URL)");
-  await page.goto(URL + "/", { waitUntil: "load" });
-  await page.waitForTimeout(2200);
-  const teaser = await page.locator("section[aria-labelledby=dropship] [data-brand]").allTextContents();
-  check(teaser.length === 2 && teaser.every((b) => b === "Northwind IT"), "label maker: the home teaser shows the same brand (this tab)");
   await ctx.close();
 }
 

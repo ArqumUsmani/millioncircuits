@@ -8,7 +8,7 @@ export const isTodo = (v: unknown): v is Todo => typeof v === "object" && v !== 
 
 export const site = {
   name: "Million Circuits",
-  role: "IT hardware, sourced and shipped under your name.",
+  role: "IT hardware sales, new and certified refurbished.",
   // Confirmed by the client (2026-12-01): the domain of the quote mailbox.
   url: "https://millioncircuits.com",
 
@@ -27,9 +27,8 @@ export const site = {
   testimonials: [] as { quote: string; name: string; company: string }[],
 
   nav: [
-    { label: "Products", href: "/products" },
-    { label: "Dropshipping", href: "/dropshipping" },
     { label: "Services", href: "/services" },
+    { label: "Dropshipping", href: "/dropshipping" },
     { label: "About", href: "/about" },
   ],
 

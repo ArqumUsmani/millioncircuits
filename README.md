@@ -1,8 +1,10 @@
 # Million Circuits
 
-The website for Million Circuits: IT hardware, sourced and shipped under your name.
+The website for Million Circuits, an IT hardware sales company: new and certified refurbished hardware, sold by quote. Dropshipping is a supported service, not the business.
 Next.js 15 (App Router) and TypeScript, Tailwind CSS v4 on the Arqum Design System, deployed to Vercel.
-Minimal and light: centred sections, one blue accent, and the product (the part search, the label maker) as the visuals.
+Minimal and light, with motion: centred sections, one blue accent, an order scanner in the hero and the label maker on the Dropshipping page.
+
+Not a shop: there is no catalogue, product page, part search or cart. Every route to buy is the quote form (`/contact`); the home categories open it with the category noted. `/products` redirects home.
 
 ## Run it
 
@@ -29,7 +31,6 @@ With no transport set, the quote form says the inbox isn't connected and keeps t
 
 ## Content to replace before launch
 
-- `data/products.json`: a **sample** catalogue (real part numbers, illustrative stock). Swap for the live inventory.
 - `data/site.ts`: phone, address, hours and ship-from locations are visible `[TODO]`s.
 - `data/legal.ts`: privacy, terms and warranty are drafts for counsel; every policy is a `[TODO]`.
 - Home → Brands: six placeholder frames until real logos are supplied.
@@ -46,7 +47,7 @@ Start a production server first: `npm run build && npx next start -p 3100`.
 | Command | What it checks |
 |---|---|
 | `npm run check:spacing` | Every gap on the 8-point grid. |
-| `npm run check:pixels` | At 1440 / 768 / 390: control heights, pill geometry, nav geometry, badge insets, field heights, contrast, flows (hero console, part console, label maker, catalogue, quote form), reduced motion, JS budget. |
+| `npm run check:pixels` | At 1440 / 768 / 390: control heights, pill geometry, nav geometry, badge insets, field heights, contrast, flows (retired catalogue redirect, category → quote, no search, label maker, quote form), reduced motion, JS budget. |
 | `npm run check:a11y` | axe (WCAG 2.2 AA) on every page, overflow at 320, focus rings, reduced transparency, 404, metadata and Open Graph images. |
 | `npm run check:lighthouse` | Performance and accessibility 95+, LCP under 2s, mobile and desktop. |
 

@@ -34,7 +34,7 @@ function Fact({ label, value, href }: { label: string; value: string | Todo; hre
 export default function ContactPage() {
   return (
     <>
-      <PageHero label="Get a quote" lead="Part numbers, quantities and condition. One line or the whole list. Anything you added to your quote is already here.">
+      <PageHero label="Get a quote" lead="Part numbers, quantities and condition. One line or the whole list, and one quote back for all of it.">
         Send the list. <em>We price the lot.</em>
       </PageHero>
       <Section aria-labelledby="rfq-title">

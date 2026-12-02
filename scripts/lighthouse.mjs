@@ -5,7 +5,7 @@
 // run, so the home page is measured as a first visit (with the boot).
 //
 //   npm run build && npx next start -p 3100 &
-//   node scripts/lighthouse.mjs [--url http://localhost:3100] [--paths /,/products]
+//   node scripts/lighthouse.mjs [--url http://localhost:3100] [--paths /,/services]
 import lighthouse from "lighthouse";
 import desktop from "lighthouse/core/config/desktop-config.js";
 import { chromium } from "playwright";
@@ -15,7 +15,7 @@ const arg = (k, d) => {
   return i > 0 ? process.argv[i + 1] : d;
 };
 const BASE = arg("--url", "http://localhost:3100");
-const PATHS = arg("--paths", "/,/products,/dropshipping,/contact").split(",");
+const PATHS = arg("--paths", "/,/services,/dropshipping,/contact").split(",");
 
 // Playwright's Chromium with a fixed DevTools port; Lighthouse drives it over CDP.
 const PORT = 9333;

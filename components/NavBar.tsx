@@ -6,7 +6,6 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { site } from "@/data/site";
 import { cn } from "@/lib/cn";
 import { lockScroll } from "@/lib/motion";
-import { quoteCount, useQuote } from "@/lib/store";
 import { buttonClass } from "./Button";
 import { Icon } from "./Icon";
 import { Logo } from "./Logo";
@@ -22,8 +21,6 @@ const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayout
 
 export function NavBar() {
   const pathname = usePathname();
-  const items = useQuote();
-  const count = quoteCount(items);
 
   const [condensed, setCondensed] = useState(false);
   const [heroVisible, setHeroVisible] = useState(false);
@@ -109,7 +106,6 @@ export function NavBar() {
 
   // The contact page is the quote form: its submit is the primary there.
   const showQuote = !heroVisible && pathname !== "/contact";
-  const quoteLabel = count > 0 ? `Get a quote, ${count} item${count === 1 ? "" : "s"} in your list` : "Get a quote";
 
   return (
     <>
@@ -159,7 +155,6 @@ export function NavBar() {
             <Link
               href="/contact"
               prefetch={false}
-              aria-label={quoteLabel}
               tabIndex={showQuote ? undefined : -1}
               aria-hidden={showQuote ? undefined : true}
               className={cn(
@@ -169,9 +164,7 @@ export function NavBar() {
                 "transition-[opacity,transform,visibility,background-color] duration-300",
               )}
             >
-              <span>
-                Get a quote{count > 0 && <span className="tabular-nums"> ({count})</span>}
-              </span>
+              <span>Get a quote</span>
               <Icon name="arrow" className="btn-icon" />
             </Link>
 
@@ -220,10 +213,8 @@ export function NavBar() {
             ))}
           </ul>
           <div className="menu-item mt-12" style={{ animationDelay: `${site.nav.length * 60}ms` }}>
-            <Link href="/contact" prefetch={false} aria-label={quoteLabel} className={buttonClass("primary", "lg")}>
-              <span>
-                Get a quote{count > 0 && <span className="tabular-nums"> ({count})</span>}
-              </span>
+            <Link href="/contact" prefetch={false} className={buttonClass("primary", "lg")}>
+              <span>Get a quote</span>
               <Icon name="arrow" className="btn-icon" />
             </Link>
           </div>

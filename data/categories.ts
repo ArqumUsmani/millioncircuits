@@ -1,6 +1,6 @@
-// What we supply: the six home-page categories. Each maps to a filter on
-// /products. Descriptions name kinds of hardware, never brands or
-// stock levels.
+// What we sell: the six home-page categories. Each starts a quote for that
+// kind of hardware (we sell by quote, not from a catalogue). Descriptions
+// name kinds of hardware, never brands or stock levels.
 
 export type CategoryId = "networking" | "security" | "wireless" | "servers" | "components" | "optics";
 
@@ -11,15 +11,15 @@ export type Category = {
   title: string;
   /** "domain / domain" meta line. */
   meta: string[];
-  /** The matching filter on /products. */
+  /** Starts a quote with the category noted. */
   href: string;
 };
 
 export const categories: Category[] = [
-  { id: "networking", badge: "Networking", title: "Switching and routing", meta: ["Access", "Core", "Edge"], href: "/products?category=networking" },
-  { id: "security", badge: "Security", title: "Firewalls", meta: ["Perimeter", "Branch"], href: "/products?category=networking&type=firewall" },
-  { id: "wireless", badge: "Wireless", title: "Wireless", meta: ["Access points", "Controllers"], href: "/products?category=networking&type=wireless" },
-  { id: "servers", badge: "Compute", title: "Servers and storage", meta: ["Rack", "Tower", "Arrays"], href: "/products?category=servers" },
-  { id: "components", badge: "Parts", title: "Components", meta: ["CPU", "Memory", "Drives", "PSUs"], href: "/products?category=components" },
-  { id: "optics", badge: "Optics", title: "Optics and cabling", meta: ["Transceivers", "Fiber", "DAC"], href: "/products?category=optics" },
+  { id: "networking", badge: "Networking", title: "Switching and routing", meta: ["Access", "Core", "Edge"], href: "/contact?need=networking" },
+  { id: "security", badge: "Security", title: "Firewalls", meta: ["Perimeter", "Branch"], href: "/contact?need=security" },
+  { id: "wireless", badge: "Wireless", title: "Wireless", meta: ["Access points", "Controllers"], href: "/contact?need=wireless" },
+  { id: "servers", badge: "Compute", title: "Servers and storage", meta: ["Rack", "Tower", "Arrays"], href: "/contact?need=servers" },
+  { id: "components", badge: "Parts", title: "Components", meta: ["CPU", "Memory", "Drives", "PSUs"], href: "/contact?need=components" },
+  { id: "optics", badge: "Optics", title: "Optics and cabling", meta: ["Transceivers", "Fiber", "DAC"], href: "/contact?need=optics" },
 ];

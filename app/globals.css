@@ -270,11 +270,9 @@
    Reveal.tsx re-hides what is below the fold after hydration and plays it on scroll. */
 [data-reveal] { animation: rise-in 600ms var(--ease-signature) both; animation-delay: calc(var(--i, 0) * 60ms); }
 .menu-item { animation: rise-in 600ms var(--ease-signature) both; }
-.console-enter { animation: fade-in 300ms var(--ease-signature) both; }
-.console-panel { animation: rise-in 300ms var(--ease-signature) both; }
 .label-swap { animation: fade-in 300ms var(--ease-signature) both; }
 @media (prefers-reduced-motion: reduce) {
-  [data-reveal], .menu-item, .console-panel { animation-name: fade-in; }
+  [data-reveal], .menu-item { animation-name: fade-in; }
 }
 
 /* ═══════════════ Alive: background elements and micro-interactions ═══════════════

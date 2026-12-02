@@ -26,7 +26,7 @@ export const prefersReducedMotion = () => typeof window !== "undefined" && reduc
 const fine = media("(hover: hover) and (pointer: fine)");
 export const useFinePointer = () => useSyncExternalStore(fine.subscribe, fine.get, () => false);
 
-/** Overlays (menu, console) lock the page behind them. */
+/** Overlays (the mobile menu) lock the page behind them. */
 export function lockScroll(locked: boolean) {
   document.documentElement.style.overflow = locked ? "hidden" : "";
 }

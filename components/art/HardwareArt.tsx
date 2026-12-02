@@ -1,5 +1,20 @@
 import type { CategoryId } from "@/data/categories";
-import type { ProductType } from "@/data/catalogue";
+
+/** The kinds of hardware the drawings cover. */
+export type ProductType =
+  | "switch"
+  | "router"
+  | "firewall"
+  | "wireless"
+  | "server"
+  | "storage"
+  | "cpu"
+  | "memory"
+  | "drive"
+  | "psu"
+  | "transceiver"
+  | "dac"
+  | "fiber";
 
 // Schematic hardware drawings for the category frames: line art on the
 // frame's dot grid, in the logo's imagery colours (--art-*). No photos, no

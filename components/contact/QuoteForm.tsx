@@ -6,16 +6,16 @@ import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { sendQuote } from "@/app/contact/actions";
 import { Button } from "@/components/Button";
 import { Field, Select, TextArea } from "@/components/Field";
-import { copyText } from "@/components/products/ProductCard";
+import { categories } from "@/data/categories";
 import { isTodo, site } from "@/data/site";
 import { cn } from "@/lib/cn";
+import { copyText } from "@/lib/copy";
 import {
   TOPICS,
   quoteSchema,
   type QuoteData,
   type QuoteInput,
 } from "@/lib/quote-schema";
-import { clearQuote, readQuote } from "@/lib/store";
 
 type Status = "idle" | "sending" | "sent" | "not-configured" | "failed";
 
@@ -67,17 +67,19 @@ export function QuoteForm() {
   const { fields, append, remove } = useFieldArray({ control, name: "parts" });
   const v = useWatch({ control }) as QuoteInput;
 
-  // Prefill from the URL's topic and the visitor's quote list (NavBar count, "Add to quote").
+  // Prefill from the URL: ?topic= picks the subject; ?need= (a home-page category) notes what they're after.
   useEffect(() => {
-    const t = new URLSearchParams(window.location.search).get("topic");
+    const q = new URLSearchParams(window.location.search);
+    const t = q.get("topic");
     const nextTopic = (TOPICS as readonly string[]).includes(t ?? "") ? (t as QuoteInput["topic"]) : "quote";
     setTopic(nextTopic);
-    const items = readQuote();
+    const need = categories.find((c) => c.id === q.get("need"));
+    const current = getValues();
     reset({
-      ...getValues(),
+      ...current,
       topic: nextTopic,
-      dropship: nextTopic === "dropshipping" || getValues().dropship,
-      ...(items.length ? { parts: items.map((i) => ({ part: i.part, qty: i.qty, condition: "any" as const })) } : {}),
+      dropship: nextTopic === "dropshipping" || current.dropship,
+      notes: need && !current.notes ? `Looking for: ${need.title.toLowerCase()}.` : current.notes,
     });
   }, [reset, getValues]);
 
@@ -90,7 +92,6 @@ export function QuoteForm() {
       return setStatus(
         r.reason === "not-configured" ? "not-configured" : "failed",
       );
-    clearQuote();
     setStatus("sent");
   };
 
@@ -116,10 +117,10 @@ export function QuoteForm() {
         </h2>
         <p className="max-w-measure text-body text-graphite">
           Your list went to our sales inbox, and replies go to{" "}
-          {v.email || "your e-mail"}. Your quote list on this site is cleared.
+          {v.email || "your e-mail"}.
         </p>
         <div className="flex flex-wrap gap-4">
-          <Button href="/products">Browse products</Button>
+          <Button href="/">Back to home</Button>
           <Button
             icon={null}
             onClick={() => {
@@ -158,7 +159,7 @@ export function QuoteForm() {
       <div className="grid gap-12">
         <Stop lit>
           <Select id="topic" label="What is this about?" {...register("topic")}>
-            <option value="quote">A quote for parts</option>
+            <option value="quote">A quote for hardware</option>
             <option value="dropshipping">Dropshipping</option>
             <option value="services">Services</option>
           </Select>

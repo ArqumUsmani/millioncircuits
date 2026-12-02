@@ -30,7 +30,7 @@ export default function AboutPage() {
   const shipsFrom = site.shipsFrom;
   return (
     <>
-      <PageHero label="About" lead="A hardware supplier for resellers, integrators and IT teams. We find the part, test it and ship it, often under your name.">
+      <PageHero label="About" lead="An IT hardware sales company for resellers, integrators and IT teams. We source the part, test it and deliver it.">
         We sell hardware the way <em>we would want to buy it.</em>
       </PageHero>
 

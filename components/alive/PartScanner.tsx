@@ -1,41 +1,61 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { HardwareArt } from "@/components/art/HardwareArt";
-import { CONDITION_LABEL, STOCK_LABEL, products, type Product } from "@/data/catalogue";
+import { HardwareArt, type ProductType } from "@/components/art/HardwareArt";
 
 /*
-  The hero's part scanner. Rows of parts stream left to right through the
-  beam: what goes in is an unknown part (a skeleton), what comes out is a
-  found one (part number, condition, stock). Each row is two identical
-  tracks, one clipped to each side of the beam, moving together.
+  The hero's order scanner. Lines of a customer's list stream left to right
+  through the beam: what goes in is an open request (a skeleton), what comes
+  out is a handled line (the kind of hardware, quantity, condition, status).
+  Illustrative order lines, not a catalogue: we sell by quote, not from a
+  shop. Each row is two identical tracks, one clipped to each side of the
+  beam, moving together.
 
   The rows drift on their own; drag (or flick) a row to move it, and it
-  coasts back to its pace. Decorative (aria-hidden): the part search below
-  the hero is the real thing. Reduced motion: no drift, dragging still works.
+  coasts back to its pace. Decorative (aria-hidden): the quote form is the
+  real thing. Reduced motion: no drift, dragging still works.
 */
 
-const CARD_W = 300;
+const CARD_W = 344;
 const GAP = 16;
 const STEP = CARD_W + GAP;
 
-const rowsOf = (list: Product[]) => [list.filter((_, i) => i % 3 === 0), list.filter((_, i) => i % 3 === 1), list.filter((_, i) => i % 3 === 2)];
-const ROWS = rowsOf(products);
+type Line = { kind: ProductType; title: string; qty: number; condition: "New" | "Refurbished"; status: "Sourced" | "Tested" | "Shipped" };
+
+const LINES: Line[] = [
+  { kind: "switch", title: "Access switch", qty: 24, condition: "Refurbished", status: "Tested" },
+  { kind: "server", title: "2U rack server", qty: 4, condition: "Refurbished", status: "Tested" },
+  { kind: "transceiver", title: "10G SR optic", qty: 120, condition: "New", status: "Shipped" },
+  { kind: "firewall", title: "Branch firewall", qty: 6, condition: "New", status: "Sourced" },
+  { kind: "memory", title: "64 GB DDR4 RDIMM", qty: 48, condition: "Refurbished", status: "Tested" },
+  { kind: "router", title: "Edge router", qty: 2, condition: "New", status: "Shipped" },
+  { kind: "wireless", title: "Wi-Fi 6 AP", qty: 36, condition: "New", status: "Sourced" },
+  { kind: "drive", title: "1.92 TB SAS SSD", qty: 16, condition: "Refurbished", status: "Tested" },
+  { kind: "storage", title: "Storage array", qty: 1, condition: "Refurbished", status: "Shipped" },
+  { kind: "psu", title: "Hot-swap PSU", qty: 12, condition: "New", status: "Sourced" },
+  { kind: "dac", title: "25G DAC, 3 m", qty: 64, condition: "New", status: "Shipped" },
+  { kind: "cpu", title: "28-core CPU", qty: 8, condition: "Refurbished", status: "Tested" },
+  { kind: "switch", title: "100G core switch", qty: 2, condition: "Refurbished", status: "Sourced" },
+  { kind: "fiber", title: "OM4 fibre patch", qty: 200, condition: "New", status: "Shipped" },
+  { kind: "server", title: "1U compute node", qty: 10, condition: "New", status: "Tested" },
+];
+
+const ROWS = [0, 1, 2].map((r) => LINES.filter((_, i) => i % 3 === r));
 const SPEEDS = [26, 38, 20]; // px/s
 
-function Found({ p }: { p: Product }) {
+function Found({ p }: { p: Line }) {
   return (
-    <div className="flex h-[72px] w-[300px] flex-none items-center gap-4 rounded-xl border border-mist bg-paper px-4 shadow-[0_8px_24px_-16px_rgb(6_26_51/0.25)]">
+    <div className="flex h-[72px] w-[344px] flex-none items-center gap-4 rounded-xl border border-mist bg-paper px-4 shadow-[0_8px_24px_-16px_rgb(6_26_51/0.25)]">
       <div className="size-12 flex-none overflow-hidden rounded-lg bg-fog">
-        <HardwareArt kind={p.type} />
+        <HardwareArt kind={p.kind} />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="truncate font-mono text-body-s text-ink">{p.part}</p>
-        <p className="truncate text-body-s text-graphite">{p.title}</p>
+        <p className="truncate text-body-s text-ink">{p.title}</p>
+        <p className="truncate font-mono text-mono-tag uppercase text-ash">Qty {p.qty}</p>
       </div>
       <div className="flex-none text-right font-mono text-mono-tag uppercase">
-        <p className="text-signal">{STOCK_LABEL[p.stock]}</p>
-        <p className="text-ash">{CONDITION_LABEL[p.condition[0]]}</p>
+        <p className="text-signal">{p.status}</p>
+        <p className="text-ash">{p.condition}</p>
       </div>
     </div>
   );
@@ -43,7 +63,7 @@ function Found({ p }: { p: Product }) {
 
 function Skeleton() {
   return (
-    <div className="flex h-[72px] w-[300px] flex-none items-center gap-4 rounded-xl border border-mist bg-paper/70 px-4">
+    <div className="flex h-[72px] w-[344px] flex-none items-center gap-4 rounded-xl border border-mist bg-paper/70 px-4">
       <div className="size-12 flex-none rounded-lg bg-fog" />
       <div className="grid flex-1 gap-2">
         <div className="h-3 w-24 rounded-full bg-fog" />

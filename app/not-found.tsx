@@ -18,10 +18,10 @@ export default function NotFound() {
           This link <em>goes nowhere.</em>
         </SectionHeading>
         <div className="mt-8 flex flex-wrap justify-center gap-4">
-          <Button href="/products" variant="primary" data-console-open>
-            Find a part
+          <Button href="/" variant="primary">
+            Go home
           </Button>
-          <Button href="/">Go home</Button>
+          <Button href="/contact">Get a quote</Button>
         </div>
       </div>
     </section>

@@ -5,7 +5,7 @@
 //   node scripts/audit.mjs [--url http://localhost:3100]
 //
 //   · axe-core (WCAG 2.0/2.1/2.2 A + AA) on every page at 1440 and 390, with
-//     the console and the mobile menu open too
+//     the mobile menu open too
 //   · no horizontal overflow at 320 and 390
 //   · keyboard: every focusable element shows the 2px signal ring
 //   · reduced transparency: the floating chrome turns solid
@@ -21,7 +21,7 @@ const arg = (k, d) => {
   return i > 0 ? process.argv[i + 1] : d;
 };
 const BASE = arg("--url", "http://localhost:3100");
-const PAGES = ["/", "/products", "/dropshipping", "/services", "/about", "/contact", "/legal/privacy", "/legal/terms", "/legal/warranty", "/no-such-page"];
+const PAGES = ["/", "/dropshipping", "/services", "/about", "/contact", "/legal/privacy", "/legal/terms", "/legal/warranty", "/no-such-page"];
 const fails = [];
 const notes = [];
 const check = (ok, msg) => {
@@ -74,19 +74,13 @@ for (const path of PAGES) {
         await page.waitForTimeout(700);
         await axe(page, `/ @390 with the menu open`);
       }
-    } else if (path === "/") {
-      await page.keyboard.press("/");
-      await page.getByRole("dialog", { name: /find a part/i }).waitFor();
-      await page.keyboard.type("sfp");
-      await page.waitForTimeout(300);
-      await axe(page, `/ @1440 with the console open`);
     }
     await ctx.close();
   }
 }
 
 /* Keyboard: every stop shows the ring (home + contact) */
-for (const path of ["/", "/contact", "/products"]) {
+for (const path of ["/", "/contact", "/dropshipping"]) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
   await page.goto(BASE + path, { waitUntil: "load" });
@@ -119,7 +113,7 @@ for (const path of ["/", "/contact", "/products"]) {
   const page = await ctx.newPage();
   const cdp = await ctx.newCDPSession(page);
   await cdp.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-transparency", value: "reduce" }] });
-  await page.goto(BASE + "/products", { waitUntil: "load" });
+  await page.goto(BASE + "/", { waitUntil: "load" });
   await page.waitForTimeout(800);
   await page.evaluate(() => window.scrollTo(0, 900));
   await page.waitForTimeout(600);
@@ -137,14 +131,14 @@ for (const path of ["/", "/contact", "/products"]) {
 {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
   const page = await ctx.newPage();
-  await page.goto(BASE + "/products", { waitUntil: "load" });
+  await page.goto(BASE + "/", { waitUntil: "load" });
   await page.waitForTimeout(600);
-  const card = page.locator("main article").first();
+  const card = page.locator("section[aria-labelledby=supply] a").first();
   await card.scrollIntoViewIfNeeded();
   await card.hover();
-  await page.waitForTimeout(300);
-  const t = await card.locator(".dot-grid > div").evaluate((e) => getComputedStyle(e).transform);
-  check(t === "none", `reduced motion: product art does not tilt on hover (${t})`);
+  await page.waitForTimeout(1300);
+  const t = await card.locator(".dot-grid").evaluate((e) => getComputedStyle(e).transform);
+  check(t === "none", `reduced motion: category art does not zoom on hover (${t})`);
   await ctx.close();
 }
 
@@ -165,7 +159,7 @@ for (const path of ["/", "/contact", "/products"]) {
 {
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
-  for (const path of ["/", "/products", "/dropshipping", "/services", "/about", "/contact", "/legal/warranty"]) {
+  for (const path of ["/", "/dropshipping", "/services", "/about", "/contact", "/legal/warranty"]) {
     await page.goto(BASE + path, { waitUntil: "domcontentloaded" });
     const m = await page.evaluate(() => {
       const meta = (sel) => document.querySelector(sel)?.getAttribute("content") ?? "";
@@ -192,7 +186,7 @@ for (const path of ["/", "/contact", "/products"]) {
     check(img.status() === 200 && img.headers()["content-type"] === "image/png" && buf.readUInt32BE(16) === 1200 && buf.readUInt32BE(20) === 630, `${path} og:image renders as a 1200×630 PNG`);
   }
   for (const [p, re] of [
-    ["/sitemap.xml", /<loc>https:\/\/millioncircuits\.com\/products<\/loc>/],
+    ["/sitemap.xml", /<loc>https:\/\/millioncircuits\.com\/services<\/loc>/],
     ["/robots.txt", /Sitemap: https:\/\/millioncircuits\.com\/sitemap\.xml/],
     ["/manifest.webmanifest", /"theme_color":"#ffffff"/],
   ]) {
