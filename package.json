@@ -11,6 +11,7 @@
     "lint": "eslint .",
     "check:spacing": "node scripts/check-spacing.mjs --strict",
     "logo": "node scripts/logo.mjs",
+    "map": "node scripts/world-map.mjs",
     "check:pixels": "node scripts/pixel-check.mjs",
     "check:a11y": "node scripts/audit.mjs",
     "check:lighthouse": "node scripts/lighthouse.mjs"
@@ -38,6 +39,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@types/smtp-server": "^3.5.13",
+    "dotted-map": "^3.1.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "^15.5.29",
     "lighthouse": "^13.6.0",

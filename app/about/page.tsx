@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/meta";
+import { ShippingMap } from "@/components/alive/ShippingMap";
 import { Button } from "@/components/Button";
 import { PageHero } from "@/components/PageHero";
 import { Reveal } from "@/components/Reveal";
 import { Section } from "@/components/Section";
 import { SectionHeading } from "@/components/SectionHeading";
 import { Steps, type Step } from "@/components/Steps";
-import { isTodo, site } from "@/data/site";
+import { site } from "@/data/site";
 
 export const metadata: Metadata = pageMeta({
   title: "About",
@@ -27,7 +28,6 @@ const testing: Step[] = [
 const todo = "font-mono text-mono-tag uppercase text-ash";
 
 export default function AboutPage() {
-  const shipsFrom = site.shipsFrom;
   return (
     <>
       <PageHero label="About" lead="An IT hardware sales company for resellers, integrators and IT teams. We source the part, test it and deliver it.">
@@ -58,19 +58,20 @@ export default function AboutPage() {
       </Section>
 
       <Section aria-labelledby="ships">
-        <SectionHeading id="ships" eyebrow="Where we ship from" lead="Where your parts leave from, and where they can go.">
+        <SectionHeading id="ships" eyebrow="Where we ship from" ghost="WORLDWIDE" lead="Orders leave our stock in the USA and ship to customers worldwide.">
           Close to the stock, <em>close to you.</em>
         </SectionHeading>
-        <div className="mx-auto mt-16 grid max-w-[56rem] gap-4 md:grid-cols-2">
+        <Reveal className="mt-16 rounded-2xl bg-fog p-4 md:p-12">
+          <ShippingMap />
+        </Reveal>
+        <div className="mx-auto mt-4 grid max-w-[56rem] gap-4 md:grid-cols-2">
           <Reveal className="card-hairline p-6 md:p-8">
             <p className="font-mono text-mono-label uppercase text-ash">Ships from</p>
-            <p className="mt-4 font-display text-title">{isTodo(shipsFrom) ? <span className={todo}>[TODO: {shipsFrom.todo}]</span> : shipsFrom}</p>
+            <p className="mt-4 font-display text-title">{site.shipsFrom}</p>
           </Reveal>
           <Reveal index={1} className="card-hairline p-6 md:p-8">
             <p className="font-mono text-mono-label uppercase text-ash">Ships to</p>
-            <p className="mt-4 font-display text-title">
-              <span className={todo}>[TODO: destination regions]</span>
-            </p>
+            <p className="mt-4 font-display text-title">{site.shipsTo}</p>
           </Reveal>
         </div>
       </Section>

@@ -5,6 +5,7 @@ import { PartScanner } from "@/components/alive/PartScanner";
 import { TraceDivider } from "@/components/alive/TraceDivider";
 import { CategoryArt } from "@/components/art/HardwareArt";
 import { Button } from "@/components/Button";
+import { BrandLogo, brands } from "@/components/BrandLogos";
 import { Card } from "@/components/Card";
 import { Icon } from "@/components/Icon";
 import { Reveal } from "@/components/Reveal";
@@ -65,14 +66,14 @@ export default function Home() {
         </Reveal>
       </section>
 
-      {/* Brands: placeholders until the client supplies logos. */}
+      {/* Brands: the makers whose part numbers we source (trademark note in the footer). */}
       <section aria-label="Brands we source" className="border-y border-mist bg-paper py-12">
         <div className="shell flex flex-col items-center gap-6">
           <p className="font-mono text-mono-label uppercase text-ash">Part numbers from the makers you already run</p>
-          <ul className="grid w-full grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6" aria-label="Brand logos (placeholders)">
-            {Array.from({ length: 6 }, (_, i) => (
-              <li key={i} className="grid h-12 place-items-center rounded-full border border-dashed border-mist font-mono text-mono-tag uppercase text-ash">
-                [TODO: logo {i + 1}]
+          <ul aria-label="Makers" className="flex flex-wrap items-center justify-center gap-x-16 gap-y-8 text-graphite">
+            {brands.map((b) => (
+              <li key={b.name} aria-label={b.name} className="transition-colors duration-300 hover:text-ink">
+                <BrandLogo name={b.name} d={b.d} />
               </li>
             ))}
           </ul>

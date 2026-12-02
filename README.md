@@ -31,7 +31,7 @@ With no transport set, the quote form says the inbox isn't connected and keeps t
 
 ## Content to replace before launch
 
-- `data/site.ts`: phone, address, hours and ship-from locations are visible `[TODO]`s.
+- `data/site.ts`: phone and address are visible `[TODO]`s (hours, ships from and ships to are confirmed).
 - `data/legal.ts`: privacy, terms and warranty are drafts for counsel; every policy is a `[TODO]`.
 - Home → Brands: six placeholder frames until real logos are supplied.
 - About → story, and the testing steps (confirm them).

@@ -89,6 +89,10 @@ export function Footer() {
 
         <div className="mt-16 flex flex-wrap items-center justify-between gap-4 border-t border-mist pt-8">
           <p className="font-mono text-mono-label uppercase text-ash">© {new Date().getFullYear()} Million Circuits</p>
+          <p className="max-w-[48rem] text-body-s text-ash">
+            HP, Dell, Cisco and Western Digital are trademarks of their owners, named to describe the hardware we sell. We are not affiliated with or endorsed by
+            them.
+          </p>
         </div>
       </div>
     </footer>

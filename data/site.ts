@@ -16,11 +16,12 @@ export const site = {
     email: "quote@millioncircuits.com", // confirmed by the client, 2026-12-01
     phone: todo("sales phone number"),
     address: todo("warehouse / office address"),
-    hours: todo("business hours and time zone"),
+    hours: "9 AM – 5 PM, Eastern Time", // confirmed by the client, 2026-12-02
   },
 
-  // Where orders ship from (About page). Confirm before publishing.
-  shipsFrom: todo("ship-from locations"),
+  // Where orders ship from and to (About page). Confirmed by the client, 2026-12-02.
+  shipsFrom: "USA",
+  shipsTo: "Worldwide",
 
   // Stats and testimonials: empty until real, verifiable numbers and quotes exist.
   stats: [] as { label: string; value: string; source: string }[],

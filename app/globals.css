@@ -386,6 +386,10 @@
 .stair-trace path { fill: none; stroke: color-mix(in srgb, var(--signal) 45%, transparent); stroke-width: 1.5; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1400ms var(--ease-signature); }
 [data-in] .stair-trace path { stroke-dashoffset: 0; }
 
+/* Shipping map: the origin breathes; flights are SVG animations in ShippingMap.tsx. */
+.ship-pulse { transform-box: fill-box; transform-origin: center; animation: ship-pulse 2400ms var(--ease-signature) infinite; }
+@keyframes ship-pulse { from { transform: scale(1); opacity: 0.45; } to { transform: scale(4.5); opacity: 0; } }
+
 @media (prefers-reduced-motion: reduce) {
   .circuit .c-pulse { animation: none; }
   .circuit .c-pulse { display: none; }
@@ -393,4 +397,5 @@
   .lift:hover { transform: none; }
   .manifesto-word { color: var(--ink); }
   .stair-trace path { stroke-dashoffset: 0; }
+  .ship-flight, .ship-pulse { display: none; }
 }
